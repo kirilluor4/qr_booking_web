@@ -1,0 +1,43 @@
+-- Схема базы данных PostgreSQL для QR-Space
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- 1. Пользователи (владельцы мест)
+CREATE TABLE IF NOT EXISTS users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Места / пространства
+CREATE TABLE IF NOT EXISTS places (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(160) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  open_time VARCHAR(5) NOT NULL DEFAULT '09:00', -- формат HH:MM
+  close_time VARCHAR(5) NOT NULL DEFAULT '22:00', -- формат HH:MM
+  slot_duration_minutes INT NOT NULL DEFAULT 30, -- шаг слота/выбора (15, 30, 60 или 0 для свободного выбора с шагом 15 мин)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_places_owner_id ON places(owner_id);
+
+-- 3. Бронирования
+CREATE TABLE IF NOT EXISTS bookings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  place_id UUID NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  guest_name VARCHAR(120) NOT NULL,
+  guest_contact VARCHAR(160) NOT NULL, -- телефон или @username в Telegram
+  booking_date DATE NOT NULL, -- YYYY-MM-DD
+  start_time VARCHAR(5) NOT NULL, -- HH:MM
+  end_time VARCHAR(5) NOT NULL, -- HH:MM
+  status VARCHAR(20) NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT chk_booking_time_order CHECK (start_time < end_time)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_place_date ON bookings(place_id, booking_date);

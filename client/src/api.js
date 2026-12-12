@@ -1,0 +1,43 @@
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+export const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:4000';
+export const PUBLIC_BASE_URL = import.meta.env.VITE_PUBLIC_BASE_URL || window.location.origin;
+
+export function getToken() {
+  return localStorage.getItem('qr_space_token');
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem('qr_space_token', token);
+  else localStorage.removeItem('qr_space_token');
+}
+
+export async function apiRequest(path, options = {}) {
+  const token = getToken();
+  const headers = { ...(options.headers || {}) };
+
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Ошибка запроса');
+  }
+  return data;
+}
+
+export function resolveImageUrl(imageUrl) {
+  if (!imageUrl) return '';
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    return imageUrl;
+  }
+  return `${SERVER_URL}${imageUrl}`;
+}

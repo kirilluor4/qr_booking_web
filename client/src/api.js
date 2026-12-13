@@ -37,6 +37,8 @@ export async function apiRequest(path, options = {}) {
 
 export function resolveImageUrl(imageUrl) {
   if (!imageUrl) return '';
+  // Data URL (фото, сохранённое в БД как base64) — использовать как есть
+  if (imageUrl.startsWith('data:')) return imageUrl;
   if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
     return imageUrl;
   }

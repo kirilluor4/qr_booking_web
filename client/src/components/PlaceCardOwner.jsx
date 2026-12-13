@@ -73,14 +73,14 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }
 
               <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 text-teal-600" />
+                  <Clock className="h-3.5 w-3.5 text-fuchsia-600" />
                   {place.open_time} — {place.close_time}
                 </span>
                 <a
                   href={`/place/${place.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-teal-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-fuchsia-600 hover:underline"
                 >
                   <span>Открыть страницу гостя</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -189,7 +189,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }
               <button
                 type="button"
                 onClick={handleDownloadQr}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-700"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-3 py-2 text-xs font-semibold text-white transition hover:from-fuchsia-700 hover:to-pink-600"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Скачать PNG</span>

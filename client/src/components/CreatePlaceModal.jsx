@@ -82,7 +82,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Переговорная «Альфа» или Столик у окна №4"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20"
             />
           </div>
 
@@ -95,7 +95,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Вместимость до 6 человек, проектор, флипчарт, быстрый Wi-Fi..."
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20"
             />
           </div>
 
@@ -103,7 +103,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <label className="mb-1.5 block text-sm font-medium text-slate-700">
               Фотография места
             </label>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-teal-400 hover:bg-teal-50/30">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-fuchsia-400 hover:bg-fuchsia-50/30">
               {previewUrl ? (
                 <img
                   src={previewUrl}
@@ -139,7 +139,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={openTime}
                 onChange={(e) => setOpenTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-fuchsia-500"
               />
             </div>
 
@@ -153,7 +153,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={closeTime}
                 onChange={(e) => setCloseTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-fuchsia-500"
               />
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <select
               value={slotDuration}
               onChange={(e) => setSlotDuration(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500"
             >
               <option value="15">15 минут</option>
               <option value="30">30 минут</option>
@@ -185,7 +185,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-fuchsia-700 hover:to-pink-600 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Сохранить и создать QR</span>

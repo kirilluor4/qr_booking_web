@@ -1,22 +1,26 @@
-// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
+﻿// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { QrCode, LogOut, LayoutDashboard, ShieldAlert } from 'lucide-react';
 
 const navLinkClass = ({ isActive }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+    isActive
+      ? 'bg-gradient-to-r from-fuchsia-100 to-pink-100 text-fuchsia-700'
+      : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
   }`;
 
 export default function Navbar({ user, onLogout }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-pink-200/70 bg-white/70 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5 font-semibold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-orange-400 text-white shadow-md">
             <QrCode className="h-5 w-5" />
           </span>
-          <span className="hidden text-lg tracking-tight sm:inline">QR-Space</span>
+          <span className="hidden bg-gradient-to-r from-fuchsia-600 to-orange-500 bg-clip-text text-lg tracking-tight text-transparent sm:inline">
+            QR-Space
+          </span>
         </Link>
 
         <nav className="flex items-center gap-1">
@@ -43,7 +47,7 @@ export default function Navbar({ user, onLogout }) {
         {user ? (
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-700 lg:flex">
-              <LayoutDashboard className="h-4 w-4 text-teal-600" />
+              <LayoutDashboard className="h-4 w-4 text-fuchsia-600" />
               <span>{user.name}</span>
             </div>
             <button

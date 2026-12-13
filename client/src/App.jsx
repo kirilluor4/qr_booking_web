@@ -1,4 +1,4 @@
-// Корневой компонент: маршруты страниц, проверка сессии и общий каркас (навигация + подвал).
+﻿// Корневой компонент: маршруты страниц, проверка сессии и общий каркас (навигация + подвал).
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
@@ -55,13 +55,13 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <div className="flex min-h-screen flex-col bg-gradient-to-b from-sky-100 via-pink-100 to-orange-50 text-slate-900">
         <Navbar user={user} onLogout={handleLogout} />
 
         <main className="flex-1">
           {checkingAuth ? (
             <div className="flex min-h-[60vh] items-center justify-center text-slate-500">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" />
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-fuchsia-600" />
               <span>Проверка сессии...</span>
             </div>
           ) : (

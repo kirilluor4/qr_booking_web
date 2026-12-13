@@ -1,4 +1,4 @@
-// Страница правил использования сайта и ограничения ответственности.
+﻿// Страница правил использования сайта и ограничения ответственности.
 import React from 'react';
 import { Scale, ShieldAlert } from 'lucide-react';
 
@@ -7,7 +7,7 @@ export default function RulesPage() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-fuchsia-50 text-fuchsia-600">
             <Scale className="h-6 w-6" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

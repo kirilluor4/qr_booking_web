@@ -1,4 +1,4 @@
-// Кнопка связи с поддержкой внизу страницы и модальное окно чата с админом.
+﻿// Кнопка связи с поддержкой внизу страницы и модальное окно чата с админом.
 import React, { useEffect, useRef, useState } from 'react';
 import { LifeBuoy, X, Send, Loader2 } from 'lucide-react';
 import { apiRequest } from '../api';
@@ -66,7 +66,7 @@ export default function SupportWidget({ user }) {
             }
             setOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-fuchsia-700 hover:to-pink-600"
         >
           <LifeBuoy className="h-4 w-4" />
           <span>Связаться с поддержкой</span>
@@ -78,7 +78,7 @@ export default function SupportWidget({ user }) {
           <div className="flex h-[70vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <h2 className="flex items-center gap-2 font-bold text-slate-900">
-                <LifeBuoy className="h-5 w-5 text-teal-600" />
+                <LifeBuoy className="h-5 w-5 text-fuchsia-600" />
                 Поддержка
               </h2>
               <button
@@ -93,7 +93,7 @@ export default function SupportWidget({ user }) {
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
               {loading ? (
                 <div className="flex items-center justify-center py-10 text-slate-500">
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" />
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin text-fuchsia-600" />
                   <span>Загрузка...</span>
                 </div>
               ) : messages.length === 0 ? (
@@ -109,14 +109,14 @@ export default function SupportWidget({ user }) {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
                         m.sender_role === 'user'
-                          ? 'bg-teal-600 text-white'
+                          ? 'bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white'
                           : 'bg-slate-100 text-slate-800'
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{m.message}</p>
                       <p
                         className={`mt-1 text-[11px] ${
-                          m.sender_role === 'user' ? 'text-teal-100' : 'text-slate-400'
+                          m.sender_role === 'user' ? 'text-fuchsia-100' : 'text-slate-400'
                         }`}
                       >
                         {m.sender_role === 'admin' ? 'Админ: ' : ''}
@@ -135,12 +135,12 @@ export default function SupportWidget({ user }) {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Ваш вопрос..."
-                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20"
               />
               <button
                 type="submit"
                 disabled={sending || !text.trim()}
-                className="inline-flex items-center justify-center rounded-xl bg-teal-600 px-4 text-white transition hover:bg-teal-700 disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-4 text-white transition hover:from-fuchsia-700 hover:to-pink-600 disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>

@@ -1,3 +1,4 @@
+﻿// Форма входа и регистрации с выбором типа аккаунта: пользователь или владелец места.
 import React, { useState } from 'react';
 import { Lock, Mail, User, ArrowRight, Loader2 } from 'lucide-react';
 import { apiRequest, setToken } from '../api';
@@ -7,6 +8,7 @@ export default function AuthView({ onAuthSuccess }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState('user'); // 'user' | 'owner'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,7 +18,8 @@ export default function AuthView({ onAuthSuccess }) {
     setLoading(true);
     try {
       const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
-      const payload = mode === 'login' ? { email, password } : { name, email, password };
+      const payload =
+        mode === 'login' ? { email, password } : { name, email, password, role };
       const data = await apiRequest(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -34,7 +37,7 @@ export default function AuthView({ onAuthSuccess }) {
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-10">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6">
-          <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+          <span className="inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-600">
             Кабинет владельца
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
@@ -82,22 +85,56 @@ export default function AuthView({ onAuthSuccess }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Ваше имя или название компании
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Алексей / Коворкинг Loft"
-                  className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-                />
+            <>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Ваше имя или название компании
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Алексей / Коворкинг Loft"
+                    className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
               </div>
-            </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Тип аккаунта
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole('user')}
+                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                      role === 'user'
+                        ? 'border-teal-500 bg-teal-50 text-teal-800 ring-2 ring-teal-500/20'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="font-semibold">Пользователь</div>
+                    <div className="mt-0.5 text-xs opacity-80">Бронировать места</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole('owner')}
+                    className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                      role === 'owner'
+                        ? 'border-teal-500 bg-teal-50 text-teal-800 ring-2 ring-teal-500/20'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="font-semibold">Владелец места</div>
+                    <div className="mt-0.5 text-xs opacity-80">Создавать свои места</div>
+                  </button>
+                </div>
+              </div>
+            </>
           )}
 
           <div>
@@ -110,7 +147,7 @@ export default function AuthView({ onAuthSuccess }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="owner@example.com"
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
           </div>
@@ -126,7 +163,7 @@ export default function AuthView({ onAuthSuccess }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Минимум 6 символов"
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
           </div>
@@ -134,7 +171,7 @@ export default function AuthView({ onAuthSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />

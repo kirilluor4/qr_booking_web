@@ -1,3 +1,4 @@
+// Точка входа фронтенда: монтирование React-приложения в DOM.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';

@@ -1,3 +1,4 @@
+// Конфигурация Vite: React-плагин и порт dev-сервера.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

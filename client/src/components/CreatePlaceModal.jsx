@@ -1,3 +1,4 @@
+﻿// Модальное окно создания нового места: название, описание, фото, часы работы и шаг времени.
 import React, { useState } from 'react';
 import { X, Upload, Clock, Loader2 } from 'lucide-react';
 import { apiRequest } from '../api';
@@ -81,7 +82,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Переговорная «Альфа» или Столик у окна №4"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
 
@@ -94,7 +95,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Вместимость до 6 человек, проектор, флипчарт, быстрый Wi-Fi..."
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
 
@@ -102,7 +103,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <label className="mb-1.5 block text-sm font-medium text-slate-700">
               Фотография места
             </label>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-teal-400 hover:bg-teal-50/30">
               {previewUrl ? (
                 <img
                   src={previewUrl}
@@ -115,7 +116,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                   <span className="text-sm font-medium text-slate-700">
                     Нажмите для выбора фото
                   </span>
-                  <span className="mt-0.5 text-xs text-slate-500">PNG, JPG, WEBP до 5 МБ</span>
+                  <span className="mt-0.5 text-xs text-slate-500">PNG, JPG, WEBP до 2 МБ</span>
                 </>
               )}
               <input
@@ -138,7 +139,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={openTime}
                 onChange={(e) => setOpenTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-500"
               />
             </div>
 
@@ -152,7 +153,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={closeTime}
                 onChange={(e) => setCloseTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-500"
               />
             </div>
           </div>
@@ -164,7 +165,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <select
               value={slotDuration}
               onChange={(e) => setSlotDuration(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-500"
             >
               <option value="15">15 минут</option>
               <option value="30">30 минут</option>
@@ -184,7 +185,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Сохранить и создать QR</span>

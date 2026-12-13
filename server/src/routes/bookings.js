@@ -1,3 +1,4 @@
+// Бронирование: публичное создание брони гостем и отмена брони владельцем места.
 const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/auth');

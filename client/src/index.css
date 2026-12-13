@@ -1,3 +1,4 @@
+/* Глобальные стили: подключение Tailwind и базовый шрифт приложения. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

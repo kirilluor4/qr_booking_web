@@ -1,34 +1,53 @@
+// CRUD мест: публичный список/поиск для главной страницы, кабинет владельца, загрузка фото.
+// Фото хранились на диске и пропадали после простоя/рестарта сервера,
+// поэтому теперь сохраняются в БД как base64 (data URL).
 const express = require('express');
-const path = require('path');
-const fs = require('fs');
 const multer = require('multer');
 const db = require('../db');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireOwnerOrAdmin } = require('../middleware/auth');
 const { isValidTimeFormat, timeToMinutes } = require('../utils/time');
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '../../uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
-    const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-    cb(null, safeName);
-  },
-});
-
+// Фото хранятся в памяти и конвертируются в data URL для записи в БД
 const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith('image/')) {
       return cb(null, true);
     }
     return cb(new Error('Разрешены только изображения'));
   },
+});
+
+// GET /api/places — публичный список мест с поиском по названию/описанию (для главной страницы)
+router.get('/', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    const params = [];
+    let where = '';
+    if (q) {
+      params.push(`%${q}%`, `%${q}%`);
+      where = `WHERE (p.title ILIKE $1 OR p.description ILIKE $2)`;
+    }
+
+    const result = await db.query(
+      `SELECT p.id, p.title, p.description, p.image_url, p.open_time, p.close_time,
+              p.slot_duration_minutes, p.created_at, u.name AS owner_name
+       FROM places p
+       JOIN users u ON u.id = p.owner_id
+       ${where}
+       ORDER BY p.created_at DESC
+       LIMIT 50`,
+      params
+    );
+
+    return res.json({ places: result.rows });
+  } catch (err) {
+    console.error('List places error:', err);
+    return res.status(500).json({ error: 'Не удалось загрузить список мест' });
+  }
 });
 
 // GET /api/places/my — список мест текущего владельца с бронями
@@ -77,8 +96,8 @@ router.get('/my', requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/places — создание нового места
-router.post('/', requireAuth, upload.single('image'), async (req, res) => {
+// POST /api/places — создание нового места (только роли owner/admin)
+router.post('/', requireAuth, requireOwnerOrAdmin, upload.single('image'), async (req, res) => {
   try {
     const {
       title,
@@ -102,7 +121,9 @@ router.post('/', requireAuth, upload.single('image'), async (req, res) => {
     const allowedDurations = [0, 15, 30, 60, 120];
     const finalSlotDuration = allowedDurations.includes(slotDuration) ? slotDuration : 30;
 
-    const imageUrl = req.file ? `/uploads/${req.file.filename}` : '';
+    const imageUrl = req.file
+      ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+      : '';
 
     const result = await db.query(
       `INSERT INTO places (owner_id, title, description, image_url, open_time, close_time, slot_duration_minutes)
@@ -164,23 +185,18 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/places/:id — удаление места владельцем
+// DELETE /api/places/:id — удаление места владельцем или админом
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
+    const isAdmin = req.user.role === 'admin';
     const deleted = await db.query(
-      'DELETE FROM places WHERE id = $1 AND owner_id = $2 RETURNING id, image_url',
-      [id, req.user.id]
+      'DELETE FROM places WHERE id = $1 AND (owner_id = $2 OR $3::boolean) RETURNING id, image_url',
+      [id, req.user.id, isAdmin]
     );
 
     if (deleted.rows.length === 0) {
       return res.status(404).json({ error: 'Место не найдено или у вас нет прав на удаление' });
-    }
-
-    const imgUrl = deleted.rows[0].image_url;
-    if (imgUrl && imgUrl.startsWith('/uploads/')) {
-      const filePath = path.join(uploadDir, path.basename(imgUrl));
-      fs.unlink(filePath, () => {});
     }
 
     return res.json({ ok: true, id: deleted.rows[0].id });

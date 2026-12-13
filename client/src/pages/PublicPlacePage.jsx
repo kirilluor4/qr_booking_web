@@ -1,3 +1,4 @@
+﻿// Публичная страница места: фото, график работы и бронирование кликом по свободному интервалу.
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -96,22 +97,6 @@ export default function PublicPlacePage() {
     };
   }, [id, selectedDate, place]);
 
-  // Генерация шагов времени в пределах графика места
-  const timeOptions = useMemo(() => {
-    if (!place) return [];
-    const openM = toMin(place.open_time);
-    const closeM = toMin(place.close_time);
-    const step = place.slot_duration_minutes > 0 ? place.slot_duration_minutes : 15;
-    const list = [];
-    for (let m = openM; m <= closeM; m += step) {
-      list.push(toHHMM(m));
-    }
-    if (list[list.length - 1] !== place.close_time && closeM > openM) {
-      list.push(place.close_time);
-    }
-    return list;
-  }, [place]);
-
   // Сегменты шкалы занятости (по шагу 30 мин для наглядности)
   const timelineSegments = useMemo(() => {
     if (!place) return [];
@@ -133,6 +118,14 @@ export default function PublicPlacePage() {
     if (toMin(startTime) >= toMin(endTime)) return false;
     return !bookedSlots.some((b) => overlaps(startTime, endTime, b.start_time, b.end_time));
   }, [startTime, endTime, bookedSlots]);
+
+  // Клик по свободному интервалу выбирает его как бронь (один интервал)
+  function handleSegmentClick(seg) {
+    if (seg.isBusy) return;
+    setStartTime(seg.start);
+    setEndTime(seg.end);
+    setError('');
+  }
 
   async function handleBook(e) {
     e.preventDefault();
@@ -173,7 +166,7 @@ export default function PublicPlacePage() {
   if (loadingPlace) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-indigo-600" />
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" />
         <span>Загрузка пространства...</span>
       </div>
     );
@@ -205,7 +198,7 @@ export default function PublicPlacePage() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               {place.title}
             </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">
               <Clock className="h-3.5 w-3.5" />
               {place.open_time} — {place.close_time}
             </span>
@@ -246,7 +239,7 @@ export default function PublicPlacePage() {
             <form onSubmit={handleBook} className="mt-4 space-y-5">
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                  <Calendar className="h-4 w-4 text-indigo-600" />
+                  <Calendar className="h-4 w-4 text-teal-600" />
                   <span>Дата визита</span>
                 </label>
                 <input
@@ -255,14 +248,14 @@ export default function PublicPlacePage() {
                   min={todayStr()}
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:max-w-xs"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:max-w-xs"
                 />
               </div>
 
-              {/* Визуальная карта занятости на выбранную дату */}
+              {/* Визуальная карта занятости: клик по свободному интервалу выбирает время */}
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>Занятость на {selectedDate}</span>
+                  <span>Выберите свободное время на {selectedDate}</span>
                   <div className="flex items-center gap-3">
                     <span className="inline-flex items-center gap-1">
                       <span className="h-2.5 w-2.5 rounded-xs bg-emerald-100 ring-1 ring-emerald-400" />
@@ -272,6 +265,10 @@ export default function PublicPlacePage() {
                       <span className="h-2.5 w-2.5 rounded-xs bg-rose-100 ring-1 ring-rose-400" />
                       Занято
                     </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-xs bg-teal-600" />
+                      Ваш выбор
+                    </span>
                   </div>
                 </div>
 
@@ -280,84 +277,48 @@ export default function PublicPlacePage() {
                 ) : (
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     {timelineSegments.map((seg) => {
-                      const selected =
-                        startTime &&
-                        endTime &&
-                        toMin(seg.start) >= toMin(startTime) &&
-                        toMin(seg.end) <= toMin(endTime);
-
+                      const selected = startTime === seg.start && endTime === seg.end;
                       return (
-                        <div
+                        <button
                           key={seg.start}
-                          className={`rounded-lg border px-2 py-1.5 text-center text-xs font-medium ${
+                          type="button"
+                          disabled={seg.isBusy}
+                          onClick={() => handleSegmentClick(seg)}
+                          className={`rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition ${
                             seg.isBusy
-                              ? 'border-rose-200 bg-rose-50 text-rose-700 line-through'
+                              ? 'cursor-not-allowed border-rose-200 bg-rose-50 text-rose-700 line-through'
                               : selected
-                                ? 'border-indigo-600 bg-indigo-600 text-white'
-                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-800'
+                                ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
+                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:border-teal-400 hover:bg-teal-50'
                           }`}
                         >
                           {seg.start}–{seg.end}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
                 )}
               </div>
 
-              {/* Выбор интервала С и До */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Время «С»
-                  </label>
-                  <select
-                    required
-                    value={startTime}
-                    onChange={(e) => {
-                      setStartTime(e.target.value);
-                      setError('');
+              {/* Выбранный интервал */}
+              {startTime && endTime && (
+                <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+                  Выбрано время:{' '}
+                  <strong>
+                    {startTime} – {endTime}
+                  </strong>{' '}
+                  на <strong>{selectedDate}</strong>.{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStartTime('');
+                      setEndTime('');
                     }}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+                    className="font-medium underline hover:no-underline"
                   >
-                    <option value="">Выберите начало</option>
-                    {timeOptions.slice(0, -1).map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                    Сбросить
+                  </button>
                 </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Время «До»
-                  </label>
-                  <select
-                    required
-                    value={endTime}
-                    onChange={(e) => {
-                      setEndTime(e.target.value);
-                      setError('');
-                    }}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
-                  >
-                    <option value="">Выберите окончание</option>
-                    {timeOptions
-                      .filter((t) => (!startTime ? true : toMin(t) > toMin(startTime)))
-                      .map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-              </div>
-
-              {startTime && endTime && !isRangeValidAndFree && (
-                <p className="text-xs font-medium text-rose-600">
-                  Этот интервал пересекается с существующей бронью или задан неверно.
-                </p>
               )}
 
               {/* Контакты гостя */}
@@ -373,7 +334,7 @@ export default function PublicPlacePage() {
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Мария Иванова"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                   />
                 </div>
 
@@ -388,7 +349,7 @@ export default function PublicPlacePage() {
                     value={guestContact}
                     onChange={(e) => setGuestContact(e.target.value)}
                     placeholder="+7 999 123-45-67 или @maria"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                   />
                 </div>
               </div>
@@ -396,7 +357,7 @@ export default function PublicPlacePage() {
               <button
                 type="submit"
                 disabled={submitting || !isRangeValidAndFree}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Забронировать</span>

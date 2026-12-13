@@ -116,7 +116,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                   <span className="text-sm font-medium text-slate-700">
                     Нажмите для выбора фото
                   </span>
-                  <span className="mt-0.5 text-xs text-slate-500">PNG, JPG, WEBP до 2 МБ</span>
+                  <span className="mt-0.5 text-xs text-slate-500">PNG, JPG, WEBP до 5 МБ</span>
                 </>
               )}
               <input

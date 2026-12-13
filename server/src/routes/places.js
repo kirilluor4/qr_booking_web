@@ -12,7 +12,7 @@ const router = express.Router();
 // Фото хранятся в памяти и конвертируются в data URL для записи в БД
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith('image/')) {
       return cb(null, true);
@@ -20,6 +20,15 @@ const upload = multer({
     return cb(new Error('Разрешены только изображения'));
   },
 });
+
+// Middleware: понятные ошибки загрузки (слишком большой файл / не изображение)
+function handleUploadError(err, req, res, next) {
+  if (!err) return next();
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ error: 'Файл слишком большой (максимум 5 МБ)' });
+  }
+  return res.status(400).json({ error: err.message || 'Ошибка при загрузке фото' });
+}
 
 // GET /api/places — публичный список мест с поиском по названию/описанию (для главной страницы)
 router.get('/', async (req, res) => {
@@ -97,7 +106,12 @@ router.get('/my', requireAuth, async (req, res) => {
 });
 
 // POST /api/places — создание нового места (только роли owner/admin)
-router.post('/', requireAuth, requireOwnerOrAdmin, upload.single('image'), async (req, res) => {
+router.post(
+  '/',
+  requireAuth,
+  requireOwnerOrAdmin,
+  (req, res, next) => upload.single('image')(req, res, (err) => handleUploadError(err, req, res, next)),
+  async (req, res) => {
   try {
     const {
       title,
@@ -145,7 +159,8 @@ router.post('/', requireAuth, requireOwnerOrAdmin, upload.single('image'), async
     console.error('Create place error:', err);
     return res.status(500).json({ error: err.message || 'Ошибка при создании места' });
   }
-});
+  }
+);
 
 // GET /api/places/:id — публичная карточка места + занятые слоты на дату
 router.get('/:id', async (req, res) => {

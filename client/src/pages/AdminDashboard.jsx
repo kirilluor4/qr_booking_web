@@ -262,7 +262,7 @@ export default function AdminDashboard() {
         </div>
       ) : tab === 'users' ? (
         <div className="overflow-x-auto rounded-[1.75rem] border border-slate-200/70 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/50 text-xs uppercase tracking-widest text-slate-500">
               <tr>
                 <th className="px-5 py-4 font-semibold">Пользователь</th>

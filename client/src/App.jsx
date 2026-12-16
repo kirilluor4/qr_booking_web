@@ -63,14 +63,14 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="relative flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <div className="app-bg relative flex min-h-screen flex-col text-emerald-50">
         {/* Мягкие фоновые свечения для глубины */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute -top-40 left-1/2 h-[480px] w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-200/50 via-fuchsia-200/40 to-sky-200/40 blur-3xl" />
-          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-fuchsia-100/50 blur-3xl" />
+          <div className="absolute -top-40 left-1/2 h-[520px] w-[860px] -translate-x-1/2 rounded-full bg-emerald-700/20 blur-3xl" />
+          <div className="absolute -right-24 top-24 h-72 w-72 rounded-full bg-[#d9a37a]/10 blur-3xl" />
         </div>
 
         <Navbar user={user} onLogout={handleLogout} />
@@ -79,8 +79,8 @@ export default function App() {
 
         <main className="flex-1">
           {checkingAuth ? (
-            <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-slate-500">
-              <Loader2 className="h-5 w-5 animate-spin text-violet-600" />
+            <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-emerald-100/60">
+              <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
               <span>Проверка сессии...</span>
             </div>
           ) : (

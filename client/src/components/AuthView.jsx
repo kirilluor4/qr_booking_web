@@ -65,19 +65,19 @@ export default function AuthView({ onAuthSuccess }) {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-[2rem] border border-slate-200/70 bg-white p-7 shadow-xl shadow-slate-900/5 sm:p-9">
+      <div className="panel p-7 sm:p-9">
         <div className="mb-7">
-          <span className="inline-block rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-violet-700">
+          <span className="chip-bronze uppercase tracking-[0.18em]">
             Кабинет владельца
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-emerald-50">
             {mode === 'login'
               ? 'Вход в систему'
               : mode === 'register'
                 ? 'Создать аккаунт'
                 : 'Восстановление пароля'}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
             {mode === 'login'
               ? 'Управляйте пространствами, QR-кодами и заявками гостей.'
               : mode === 'register'
@@ -87,7 +87,7 @@ export default function AuthView({ onAuthSuccess }) {
         </div>
 
         {mode !== 'forgot' && (
-          <div className="mb-7 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
+          <div className="mb-7 grid grid-cols-2 gap-1 rounded-xl bg-black/25 p-1 text-sm font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -96,8 +96,8 @@ export default function AuthView({ onAuthSuccess }) {
               }}
               className={`rounded-lg py-2.5 transition ${
                 mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bronze text-[#24130a] shadow-md'
+                  : 'text-emerald-100/55 hover:text-emerald-50'
               }`}
             >
               Вход
@@ -110,8 +110,8 @@ export default function AuthView({ onAuthSuccess }) {
               }}
               className={`rounded-lg py-2.5 transition ${
                 mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bronze text-[#24130a] shadow-md'
+                  : 'text-emerald-100/55 hover:text-emerald-50'
               }`}
             >
               Регистрация
@@ -119,41 +119,39 @@ export default function AuthView({ onAuthSuccess }) {
           </div>
         )}
 
-        {error && (
-          <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-            {error}
-          </div>
-        )}
+        {error && <div className="alert-error mb-5">{error}</div>}
 
         {mode === 'forgot' ? (
           <div className="space-y-5">
             {forgotResult && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
-                <div className="font-semibold">{forgotResult.message}</div>
-                {forgotResult.devResetUrl && (
-                  <a
-                    href={forgotResult.devResetUrl}
-                    className="mt-2 inline-flex items-center gap-1 font-semibold text-violet-700 underline decoration-violet-300 underline-offset-2 hover:decoration-violet-700"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" />
-                    Открыть ссылку для сброса (dev-режим)
-                  </a>
-                )}
+              <div className="alert-success">
+                <div>
+                  <div className="font-semibold text-emerald-50">{forgotResult.message}</div>
+                  {forgotResult.devResetUrl && (
+                    <a
+                      href={forgotResult.devResetUrl}
+                      className="link-copper mt-2 inline-flex items-center gap-1 underline decoration-[#d9a37a]/40 underline-offset-2"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" />
+                      Открыть ссылку для сброса (dev-режим)
+                    </a>
+                  )}
+                </div>
               </div>
             )}
 
             <form onSubmit={handleForgot} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">Email</label>
+                <label className="label">Email</label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="owner@example.com"
-                    className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                    className="field !pl-11"
                   />
                 </div>
               </div>
@@ -161,7 +159,7 @@ export default function AuthView({ onAuthSuccess }) {
               <button
                 type="submit"
                 disabled={forgotLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 disabled:opacity-60"
+                className="btn-bronze w-full !py-3.5"
               >
                 {forgotLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Отправить ссылку</span>
@@ -175,7 +173,7 @@ export default function AuthView({ onAuthSuccess }) {
                 setError('');
                 setForgotResult(null);
               }}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700 transition hover:text-violet-800"
+              className="link-copper inline-flex items-center gap-1.5 text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
               Назад ко входу
@@ -186,24 +184,24 @@ export default function AuthView({ onAuthSuccess }) {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="label">
                     Ваше имя или название компании
                   </label>
                   <div className="relative">
-                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Алексей / Коворкинг Loft"
-                      className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                      className="field !pl-11"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="label">
                     Тип аккаунта
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -212,8 +210,8 @@ export default function AuthView({ onAuthSuccess }) {
                       onClick={() => setRole('user')}
                       className={`rounded-xl border px-3.5 py-3 text-left text-sm transition ${
                         role === 'user'
-                          ? 'border-violet-500 bg-violet-50 text-violet-900 ring-4 ring-violet-500/10'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          ? 'border-[#d9a37a]/60 bg-[#d9a37a]/10 text-[#f3d3b3] ring-4 ring-[#d9a37a]/10'
+                          : 'border-white/10 bg-white/[0.04] text-emerald-100/60 hover:border-white/20'
                       }`}
                     >
                       <div className="font-semibold">Пользователь</div>
@@ -224,8 +222,8 @@ export default function AuthView({ onAuthSuccess }) {
                       onClick={() => setRole('owner')}
                       className={`rounded-xl border px-3.5 py-3 text-left text-sm transition ${
                         role === 'owner'
-                          ? 'border-violet-500 bg-violet-50 text-violet-900 ring-4 ring-violet-500/10'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          ? 'border-[#d9a37a]/60 bg-[#d9a37a]/10 text-[#f3d3b3] ring-4 ring-[#d9a37a]/10'
+                          : 'border-white/10 bg-white/[0.04] text-emerald-100/60 hover:border-white/20'
                       }`}
                     >
                       <div className="font-semibold">Владелец места</div>
@@ -237,16 +235,16 @@ export default function AuthView({ onAuthSuccess }) {
             )}
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">Email</label>
+              <label className="label">Email</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="owner@example.com"
-                  className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                  className="field !pl-11"
                 />
               </div>
             </div>
@@ -254,7 +252,7 @@ export default function AuthView({ onAuthSuccess }) {
             {mode === 'login' && (
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="block text-sm font-semibold text-slate-700">Пароль</label>
+                  <label className="block text-sm font-semibold text-emerald-50/80">Пароль</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -262,13 +260,13 @@ export default function AuthView({ onAuthSuccess }) {
                       setError('');
                       setForgotResult(null);
                     }}
-                    className="text-sm font-semibold text-violet-700 transition hover:text-violet-800"
+                    className="link-copper text-sm"
                   >
                     Забыли пароль?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
                   <input
                     type="password"
                     required
@@ -276,7 +274,7 @@ export default function AuthView({ onAuthSuccess }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Минимум 6 символов"
-                    className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                    className="field !pl-11"
                   />
                 </div>
               </div>
@@ -284,9 +282,9 @@ export default function AuthView({ onAuthSuccess }) {
 
             {mode === 'register' && (
               <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">Пароль</label>
+                <label className="label">Пароль</label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
                   <input
                     type="password"
                     required
@@ -294,7 +292,7 @@ export default function AuthView({ onAuthSuccess }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Минимум 6 символов"
-                    className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                    className="field !pl-11"
                   />
                 </div>
               </div>
@@ -303,7 +301,7 @@ export default function AuthView({ onAuthSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 disabled:opacity-60"
+              className="btn-bronze mt-2 w-full !py-3.5"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

@@ -1,4 +1,4 @@
-/* Глобальные стили: подключение Tailwind и базовый шрифт приложения. */
+/* Глобальные стили: тёмная изумрудно-бронзовая тема, Tailwind и базовый шрифт приложения. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,22 +8,25 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    color-scheme: dark;
   }
 
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    @apply bg-slate-50 text-slate-900;
+    background-color: #06140f;
+    color: #f1f5f2;
   }
 
   ::selection {
-    @apply bg-violet-600/90 text-white;
+    background: rgba(217, 163, 122, 0.85);
+    color: #1b0f08;
   }
 
   /* Тонкий скроллбар в тон интерфейсу */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(203 213 225) transparent;
+    scrollbar-color: rgba(217, 163, 122, 0.35) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -32,10 +35,175 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-300;
+    @apply rounded-full;
+    background: rgba(217, 163, 122, 0.3);
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
+    background: rgba(217, 163, 122, 0.5);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(0.4) saturate(2) hue-rotate(-10deg);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Тёмный изумрудный фон с мягкими световыми пятнами */
+  .app-bg {
+    background-color: #06140f;
+    background-image:
+      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.5), transparent 60%),
+      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.18), transparent 55%),
+      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.65), transparent 60%);
+  }
+
+  /* Основная тёмная панель */
+  .panel {
+    @apply rounded-[1.75rem] border border-white/10;
+    background: linear-gradient(160deg, rgba(16, 56, 45, 0.85) 0%, rgba(9, 36, 29, 0.92) 100%);
+    box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+  }
+
+  .panel-soft {
+    @apply rounded-2xl border border-white/10;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Фирменная бронзовая заливка */
+  .bronze {
+    background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 28%, #b97b50 55%, #e2b28b 82%, #c68e63 100%);
+  }
+
+  .bronze-text {
+    background-image: linear-gradient(120deg, #f6dcc4 0%, #d9a37a 45%, #c48a5d 70%, #f0c9a6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-bronze {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition;
+    color: #24130a;
+    background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 30%, #b97b50 58%, #e2b28b 84%, #c68e63 100%);
+    box-shadow: 0 14px 30px -14px rgba(217, 163, 122, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .btn-bronze:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .btn-bronze:disabled {
+    @apply cursor-not-allowed opacity-45;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-emerald-50 transition;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(217, 163, 122, 0.45);
+  }
+
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition;
+    background: rgba(4, 22, 17, 0.85);
+    border: 1px solid rgba(217, 163, 122, 0.35);
+    color: #f3d3b3;
+    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .btn-dark:hover:not(:disabled) {
+    border-color: rgba(217, 163, 122, 0.7);
+    background: rgba(8, 34, 26, 0.95);
+  }
+
+  .btn-dark:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+
+  /* Поля ввода */
+  .field {
+    @apply w-full rounded-xl border border-white/10 px-4 py-3 text-sm text-emerald-50 outline-none transition placeholder:text-emerald-100/35;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .field:focus {
+    border-color: rgba(217, 163, 122, 0.6);
+    box-shadow: 0 0 0 4px rgba(217, 163, 122, 0.12);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .label {
+    @apply mb-2 block text-sm font-semibold text-emerald-50/80;
+  }
+
+  /* Мелкие метки и бейджи */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .chip-bronze {
+    @apply chip border border-[#d9a37a]/30 text-[#f0c9a6];
+    background: rgba(217, 163, 122, 0.12);
+  }
+
+  .chip-success {
+    @apply chip border border-emerald-400/25 text-emerald-200;
+    background: rgba(16, 185, 129, 0.14);
+  }
+
+  .chip-danger {
+    @apply chip border border-rose-400/25 text-rose-200;
+    background: rgba(244, 63, 94, 0.14);
+  }
+
+  .chip-warn {
+    @apply chip border border-amber-400/25 text-amber-200;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .chip-muted {
+    @apply chip border border-white/10 text-emerald-100/70;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .muted {
+    @apply text-emerald-100/55;
+  }
+
+  .link-copper {
+    @apply font-semibold text-[#e3b58e] transition hover:text-[#f6dcc4];
+  }
+
+  .alert-error {
+    @apply flex items-start gap-2.5 rounded-2xl border border-rose-400/25 px-4 py-3 text-sm font-medium text-rose-200;
+    background: rgba(244, 63, 94, 0.12);
+  }
+
+  .alert-success {
+    @apply flex items-start gap-3 rounded-2xl border border-emerald-400/25 p-5 text-sm text-emerald-100;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .alert-warn {
+    @apply flex items-start gap-3 rounded-2xl border border-amber-400/25 p-5 text-sm text-amber-100;
+    background: rgba(245, 158, 11, 0.12);
+  }
+
+  .divider {
+    @apply border-t border-white/10;
+  }
+
+  .nav-pill {
+    @apply rounded-full px-4 py-2 text-sm font-medium transition;
   }
 }

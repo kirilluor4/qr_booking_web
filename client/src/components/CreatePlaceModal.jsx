@@ -56,35 +56,31 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-2xl shadow-slate-950/20 sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+      <div className="panel max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 sm:p-8">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-violet-600">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
               Новое пространство
             </span>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-emerald-50">
               Создание места
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-xl p-2 text-emerald-100/50 transition hover:bg-white/10 hover:text-emerald-50"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {error && (
-          <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-            {error}
-          </div>
-        )}
+        {error && <div className="alert-error mb-5">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="label">
               Название места *
             </label>
             <input
@@ -93,12 +89,12 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Переговорная «Альфа» или Столик у окна №4"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+              className="field"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="label">
               Описание
             </label>
             <textarea
@@ -106,17 +102,17 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Вместимость до 6 человек, проектор, флипчарт, быстрый Wi-Fi..."
-              className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+              className="field resize-none"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="label">
               Фотография места
             </label>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 text-center transition hover:border-violet-300 hover:bg-violet-50/40">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.03] p-5 text-center transition hover:border-[#d9a37a]/50 hover:bg-[#d9a37a]/5">
               {previewUrl ? (
-                <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
+                <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-black/25 p-1.5">
                   <img
                     src={previewUrl}
                     alt="Предпросмотр"
@@ -125,13 +121,13 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 </div>
               ) : (
                 <>
-                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
                     <Upload className="h-5 w-5" />
                   </div>
-                  <span className="text-sm font-semibold text-slate-700">
+                  <span className="text-sm font-semibold text-emerald-50">
                     Нажмите для выбора фото
                   </span>
-                  <span className="mt-1 text-xs text-slate-500">PNG, JPG, WEBP до 5 МБ</span>
+                  <span className="mt-1 text-xs text-emerald-100/45">PNG, JPG, WEBP до 5 МБ</span>
                 </>
               )}
               <input
@@ -145,8 +141,8 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                <Clock className="h-4 w-4 text-slate-400" />
+              <label className="label flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-emerald-100/40" />
                 <span>Работает с</span>
               </label>
               <input
@@ -154,13 +150,13 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={openTime}
                 onChange={(e) => setOpenTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                className="field !py-2.5"
               />
             </div>
 
             <div>
-              <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                <Clock className="h-4 w-4 text-slate-400" />
+              <label className="label flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-emerald-100/40" />
                 <span>Работает до</span>
               </label>
               <input
@@ -168,38 +164,38 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 required
                 value={closeTime}
                 onChange={(e) => setCloseTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                className="field !py-2.5"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="label">
               Шаг выбора времени для гостей
             </label>
             <select
               value={slotDuration}
               onChange={(e) => setSlotDuration(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+              className="field"
             >
-              <option value="15">15 минут</option>
-              <option value="30">30 минут</option>
-              <option value="60">1 час (60 минут)</option>
-              <option value="0">Свободный выбор интервала (шаг 15 мин)</option>
+              <option value="15" className="bg-[#0b2a21]">15 минут</option>
+              <option value="30" className="bg-[#0b2a21]">30 минут</option>
+              <option value="60" className="bg-[#0b2a21]">1 час (60 минут)</option>
+              <option value="0" className="bg-[#0b2a21]">Свободный выбор интервала (шаг 15 мин)</option>
             </select>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="panel-soft p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
                   <Users className="h-4 w-4" />
                 </span>
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">
+                  <div className="text-sm font-semibold text-emerald-50">
                     Разрешить несколько броней
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-0.5 text-xs leading-relaxed text-emerald-100/50">
                     Несколько гостей смогут забронировать один интервал времени.
                   </p>
                 </div>
@@ -210,7 +206,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 aria-checked={allowMultiple}
                 onClick={() => setAllowMultiple((v) => !v)}
                 className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                  allowMultiple ? 'bg-violet-600' : 'bg-slate-300'
+                  allowMultiple ? 'bronze' : 'bg-white/15'
                 }`}
               >
                 <span
@@ -223,7 +219,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
 
             {allowMultiple && (
               <div className="mt-3">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                <label className="label !text-xs">
                   Количество разрешённых броней на интервал
                 </label>
                 <input
@@ -232,24 +228,24 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                   max="100"
                   value={maxBookings}
                   onChange={(e) => setMaxBookings(e.target.value)}
-                  className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                  className="field !w-32 !py-2"
                 />
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
+          <div className="divider flex items-center justify-end gap-3 pt-5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="btn-outline"
             >
               Отмена
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 disabled:opacity-60"
+              className="btn-bronze"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Сохранить и создать QR</span>

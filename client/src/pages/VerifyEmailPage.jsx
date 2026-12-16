@@ -38,11 +38,11 @@ export default function VerifyEmailPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-[2rem] border border-slate-200/70 bg-white p-8 text-center shadow-xl shadow-slate-900/5">
+      <div className="panel p-8 text-center">
         {state === 'loading' && (
           <>
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-violet-600" />
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#d9a37a]" />
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
               Подтверждаем почту...
             </h1>
           </>
@@ -50,13 +50,13 @@ export default function VerifyEmailPage() {
 
         {state === 'success' && (
           <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-300">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
               Почта подтверждена
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
               Теперь вам доступно бронирование мест.
             </p>
           </>
@@ -64,13 +64,13 @@ export default function VerifyEmailPage() {
 
         {state === 'error' && (
           <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/10 text-rose-300">
               <AlertCircle className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
               Не удалось подтвердить почту
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
               {message || 'Ссылка недействительна или истекла.'}
             </p>
           </>
@@ -78,7 +78,7 @@ export default function VerifyEmailPage() {
 
         <Link
           to="/"
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800"
+          className="btn-bronze mt-6"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>На главную</span>

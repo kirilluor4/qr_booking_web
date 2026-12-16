@@ -16,17 +16,17 @@ import {
 import { apiRequest } from '../api';
 
 const navLinkClass = ({ isActive }) =>
-  `rounded-full px-4 py-2 text-sm font-medium transition ${
+  `nav-pill ${
     isActive
-      ? 'bg-slate-900 text-white shadow-sm'
-      : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900'
+      ? 'bronze font-semibold text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
+      : 'text-emerald-100/70 hover:bg-white/[0.06] hover:text-emerald-50'
   }`;
 
 const mobileLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
     isActive
-      ? 'bg-slate-900 text-white shadow-md shadow-slate-900/15'
-      : 'text-slate-700 hover:bg-slate-100'
+      ? 'bronze text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
+      : 'text-emerald-100/75 hover:bg-white/[0.06] hover:text-emerald-50'
   }`;
 
 export default function Navbar({ user, onLogout }) {
@@ -78,14 +78,14 @@ export default function Navbar({ user, onLogout }) {
   }, [user]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071a14]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-600/25">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold text-emerald-50">
+          <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#24130a] shadow-[0_10px_24px_-10px_rgba(217,163,122,0.7)]">
             <QrCode className="h-5 w-5" />
           </span>
           <span className="hidden text-lg font-bold tracking-tight sm:inline">
-            QR<span className="text-violet-600">-Space</span>
+            QR<span className="bronze-text">-Space</span>
           </span>
         </Link>
 
@@ -107,7 +107,7 @@ export default function Navbar({ user, onLogout }) {
                 <span className="hidden sm:inline">Админ-панель</span>
                 <span className="sm:hidden">Админ</span>
                 {supportUnread > 0 && (
-                  <span className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm ring-2 ring-white">
+                  <span className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm ring-2 ring-[#071a14]">
                     {supportUnread > 99 ? '99+' : supportUnread}
                   </span>
                 )}
@@ -118,21 +118,21 @@ export default function Navbar({ user, onLogout }) {
 
         {user ? (
           <div className="hidden items-center gap-3 md:flex">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-sm lg:flex">
-              <LayoutDashboard className="h-4 w-4 text-violet-600" />
+            <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-sm font-medium text-emerald-100/80 lg:flex">
+              <LayoutDashboard className="h-4 w-4 text-[#d9a37a]" />
               <span>{user.name}</span>
             </div>
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              className="btn-outline !rounded-full !px-4 !py-2"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Выйти</span>
             </button>
           </div>
         ) : (
-          <span className="hidden text-sm font-medium text-slate-500 md:block">
+          <span className="hidden text-sm font-medium text-emerald-100/50 md:block">
             Бронирование по QR
           </span>
         )}
@@ -143,7 +143,7 @@ export default function Navbar({ user, onLogout }) {
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'}
           aria-expanded={mobileOpen}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 md:hidden"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-emerald-50 transition hover:bg-white/10 md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           {supportUnread > 0 && !mobileOpen && (
@@ -158,10 +158,10 @@ export default function Navbar({ user, onLogout }) {
       {mobileOpen && (
         <div className="md:hidden">
           <div
-            className="fixed inset-0 top-16 z-20 bg-slate-950/40 backdrop-blur-sm"
+            className="fixed inset-0 top-16 z-20 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute inset-x-0 top-16 z-30 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 pb-6 pt-4 shadow-2xl shadow-slate-900/10">
+          <div className="absolute inset-x-0 top-16 z-30 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-white/10 bg-[#082019] px-4 pb-6 pt-4 shadow-2xl shadow-black/50">
             <div className="-mx-1 space-y-1">
               <NavLink to="/" end className={mobileLinkClass}>
                 <Home className="h-4 w-4" />
@@ -190,18 +190,18 @@ export default function Navbar({ user, onLogout }) {
               )}
             </div>
 
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="mt-4 border-t border-white/10 pt-4">
               {user ? (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-violet-600 shadow-sm">
+                  <div className="flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9a37a]/15 text-[#e3b58e]">
                       <LayoutDashboard className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-slate-900">
+                      <div className="truncate text-sm font-semibold text-emerald-50">
                         {user.name}
                       </div>
-                      <div className="truncate text-xs text-slate-500">{user.email}</div>
+                      <div className="truncate text-xs text-emerald-100/50">{user.email}</div>
                     </div>
                   </div>
                   <button
@@ -210,14 +210,14 @@ export default function Navbar({ user, onLogout }) {
                       setMobileOpen(false);
                       onLogout();
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                    className="btn-outline w-full !py-3"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Выйти</span>
                   </button>
                 </div>
               ) : (
-                <p className="px-1 text-sm font-medium text-slate-500">Бронирование по QR</p>
+                <p className="px-1 text-sm font-medium text-emerald-100/50">Бронирование по QR</p>
               )}
             </div>
           </div>

@@ -64,23 +64,30 @@ export default function OwnerDashboard({ user }) {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+      <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <span className="text-xs font-semibold uppercase tracking-widest text-violet-600">
+            Кабинет владельца
+          </span>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Мои пространства
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Мест: <strong className="text-slate-800">{places.length}</strong> · Активных броней:{' '}
-            <strong className="text-slate-800">{totalConfirmed}</strong>
-          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 shadow-sm">
+              Мест: <strong className="font-bold text-slate-900">{places.length}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3.5 py-1.5 text-sm font-medium text-emerald-700">
+              Активных броней: <strong className="font-bold">{totalConfirmed}</strong>
+            </span>
+          </div>
         </div>
 
         {(user?.role === 'owner' || user?.role === 'admin') && (
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-fuchsia-700 hover:to-pink-600"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/20"
           >
             <Plus className="h-4 w-4" />
             <span>Добавить место</span>
@@ -89,30 +96,32 @@ export default function OwnerDashboard({ user }) {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-fuchsia-600" />
+        <div className="flex items-center justify-center gap-2 py-24 text-sm font-medium text-slate-500">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-600" />
           <span>Загрузка пространств...</span>
         </div>
       ) : places.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-fuchsia-50 text-fuchsia-600">
-            <MapPin className="h-6 w-6" />
+        <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white/70 p-14 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <MapPin className="h-7 w-7" />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900">У вас пока нет добавленных мест</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            У вас пока нет добавленных мест
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">
             Создайте первое место — система автоматически сгенерирует ссылку и QR-код для гостей.
           </p>
           {(user?.role === 'owner' || user?.role === 'admin') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white hover:from-fuchsia-700 hover:to-pink-600"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800"
             >
               <Plus className="h-4 w-4" />
               <span>Создать первое место</span>

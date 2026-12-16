@@ -165,8 +165,8 @@ export default function PublicPlacePage() {
 
   if (loadingPlace) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-fuchsia-600" />
+      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-slate-500">
+        <Loader2 className="h-5 w-5 animate-spin text-violet-600" />
         <span>Загрузка пространства...</span>
       </div>
     );
@@ -174,52 +174,68 @@ export default function PublicPlacePage() {
 
   if (!place) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <AlertCircle className="mx-auto h-10 w-10 text-rose-500" />
-        <h1 className="mt-3 text-xl font-bold text-slate-900">Место не найдено</h1>
-        <p className="mt-1 text-sm text-slate-500">{error || 'Проверьте ссылку или QR-код.'}</p>
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50">
+          <AlertCircle className="h-7 w-7 text-rose-500" />
+        </div>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">Место не найдено</h1>
+        <p className="mt-2 text-sm text-slate-500">{error || 'Проверьте ссылку или QR-код.'}</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      <div className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-xl shadow-slate-900/5">
         {place.image_url && (
-          <img
-            src={resolveImageUrl(place.image_url)}
-            alt={place.title}
-            className="h-52 w-full object-cover sm:h-72"
-          />
-        )}
-
-        <div className="p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              {place.title}
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-fuchsia-50 px-3 py-1 text-xs font-semibold text-fuchsia-700">
-              <Clock className="h-3.5 w-3.5" />
+          <div className="relative">
+            <img
+              src={resolveImageUrl(place.image_url)}
+              alt={place.title}
+              className="h-56 w-full object-cover sm:h-80"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+            <span className="absolute bottom-4 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur sm:bottom-5 sm:left-7">
+              <Clock className="h-3.5 w-3.5 text-violet-600" />
               {place.open_time} — {place.close_time}
             </span>
           </div>
+        )}
+
+        <div className="p-6 sm:p-10">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              {!place.image_url && (
+                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                  <Clock className="h-3.5 w-3.5" />
+                  {place.open_time} — {place.close_time}
+                </span>
+              )}
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+                {place.title}
+              </h1>
+            </div>
+          </div>
 
           {place.description && (
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
               {place.description}
             </p>
           )}
 
           {/* Интерактивный модуль бронирования */}
-          <div className="mt-7 border-t border-slate-100 pt-6">
-            <h2 className="text-lg font-bold text-slate-900">Забронировать время</h2>
+          <div className="mt-10 border-t border-slate-100 pt-9">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900">Забронировать время</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Выберите дату и свободный интервал — подтверждение мгновенное.
+            </p>
 
             {successBooking && (
-              <div className="mt-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
                   <div className="font-semibold">Бронирование подтверждено!</div>
-                  <div className="mt-0.5 text-xs text-emerald-700">
+                  <div className="mt-1 text-sm text-emerald-700">
                     {successBooking.guest_name}, ждём вас{' '}
                     <strong>{successBooking.booking_date}</strong> с{' '}
                     <strong>{successBooking.start_time}</strong> до{' '}
@@ -230,16 +246,16 @@ export default function PublicPlacePage() {
             )}
 
             {error && (
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+              <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm font-medium text-rose-700">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleBook} className="mt-4 space-y-5">
+            <form onSubmit={handleBook} className="mt-7 space-y-7">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                  <Calendar className="h-4 w-4 text-fuchsia-600" />
+                <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+                  <Calendar className="h-4 w-4 text-violet-600" />
                   <span>Дата визита</span>
                 </label>
                 <input
@@ -248,34 +264,36 @@ export default function PublicPlacePage() {
                   min={todayStr()}
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20 sm:max-w-xs"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10 sm:max-w-xs"
                 />
               </div>
 
               {/* Визуальная карта занятости: клик по свободному интервалу выбирает время */}
               <div>
-                <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
-                  <span>Выберите свободное время на {selectedDate}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-xs bg-emerald-100 ring-1 ring-emerald-400" />
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-700">
+                    Свободное время на {selectedDate}
+                  </span>
+                  <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-100 ring-1 ring-emerald-400" />
                       Свободно
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-xs bg-rose-100 ring-1 ring-rose-400" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-100 ring-1 ring-rose-400" />
                       Занято
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-xs bg-gradient-to-r from-fuchsia-600 to-pink-500" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-r from-violet-600 to-fuchsia-500" />
                       Ваш выбор
                     </span>
                   </div>
                 </div>
 
                 {loadingSlots ? (
-                  <div className="text-xs text-slate-400">Обновление расписания...</div>
+                  <div className="text-sm text-slate-400">Обновление расписания...</div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                     {timelineSegments.map((seg) => {
                       const selected = startTime === seg.start && endTime === seg.end;
                       return (
@@ -284,12 +302,12 @@ export default function PublicPlacePage() {
                           type="button"
                           disabled={seg.isBusy}
                           onClick={() => handleSegmentClick(seg)}
-                          className={`rounded-lg border px-2 py-1.5 text-center text-xs font-medium transition ${
+                          className={`rounded-xl border px-2 py-2.5 text-center text-xs font-semibold tabular-nums transition ${
                             seg.isBusy
-                              ? 'cursor-not-allowed border-rose-200 bg-rose-50 text-rose-700 line-through'
+                              ? 'cursor-not-allowed border-rose-100 bg-rose-50/70 text-rose-400 line-through'
                               : selected
-                                ? 'border-fuchsia-600 bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-sm'
-                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:border-fuchsia-400 hover:bg-fuchsia-50'
+                                ? 'border-transparent bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-lg shadow-violet-600/25'
+                                : 'border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 hover:shadow-md'
                           }`}
                         >
                           {seg.start}–{seg.end}
@@ -302,19 +320,21 @@ export default function PublicPlacePage() {
 
               {/* Выбранный интервал */}
               {startTime && endTime && (
-                <div className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 px-4 py-3 text-sm text-fuchsia-800">
-                  Выбрано время:{' '}
-                  <strong>
-                    {startTime} – {endTime}
-                  </strong>{' '}
-                  на <strong>{selectedDate}</strong>.{' '}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4 text-sm text-violet-800">
+                  <span>
+                    Выбрано время:{' '}
+                    <strong className="font-bold tabular-nums">
+                      {startTime} – {endTime}
+                    </strong>{' '}
+                    на <strong>{selectedDate}</strong>
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
                       setStartTime('');
                       setEndTime('');
                     }}
-                    className="font-medium underline hover:no-underline"
+                    className="font-semibold underline decoration-violet-300 underline-offset-2 transition hover:decoration-violet-600"
                   >
                     Сбросить
                   </button>
@@ -322,9 +342,9 @@ export default function PublicPlacePage() {
               )}
 
               {/* Контакты гостя */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                  <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
                     <User className="h-4 w-4 text-slate-400" />
                     <span>Ваше имя *</span>
                   </label>
@@ -334,12 +354,12 @@ export default function PublicPlacePage() {
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Мария Иванова"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                  <label className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
                     <Phone className="h-4 w-4 text-slate-400" />
                     <span>Телефон или @Telegram *</span>
                   </label>
@@ -349,7 +369,7 @@ export default function PublicPlacePage() {
                     value={guestContact}
                     onChange={(e) => setGuestContact(e.target.value)}
                     placeholder="+7 999 123-45-67 или @maria"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/20"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
                   />
                 </div>
               </div>
@@ -357,7 +377,7 @@ export default function PublicPlacePage() {
               <button
                 type="submit"
                 disabled={submitting || !isRangeValidAndFree}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:from-fuchsia-700 hover:to-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>Забронировать</span>

@@ -1,6 +1,6 @@
 ﻿// Публичная страница места: фото, график работы и бронирование кликом по свободному интервалу.
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   Clock,
   Calendar,
@@ -9,6 +9,8 @@ import {
   Loader2,
   User,
   Phone,
+  LogIn,
+  MailWarning,
 } from 'lucide-react';
 import { apiRequest, resolveImageUrl } from '../api';
 
@@ -35,15 +37,16 @@ function todayStr() {
   return `${y}-${m}-${day}`;
 }
 
-export default function PublicPlacePage() {
+export default function PublicPlacePage({ user }) {
   const { id } = useParams();
+  const location = useLocation();
   const [place, setPlace] = useState(null);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [selectedDate, setSelectedDate] = useState(todayStr());
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
-  const [guestName, setGuestName] = useState('');
-  const [guestContact, setGuestContact] = useState('');
+  const [guestName, setGuestName] = useState(user?.name || '');
+  const [guestContact, setGuestContact] = useState(user?.email || '');
 
   const [loadingPlace, setLoadingPlace] = useState(true);
   const [loadingSlots, setLoadingSlots] = useState(false);
@@ -97,6 +100,14 @@ export default function PublicPlacePage() {
     };
   }, [id, selectedDate, place]);
 
+  // Вместимость интервала: 1 бронь или N при включённой настройке владельца
+  const capacity = useMemo(() => {
+    if (!place) return 1;
+    return place.allow_multiple_bookings
+      ? Math.max(1, Number(place.max_bookings_per_slot) || 1)
+      : 1;
+  }, [place]);
+
   // Сегменты шкалы занятости (по шагу 30 мин для наглядности)
   const timelineSegments = useMemo(() => {
     if (!place) return [];
@@ -107,17 +118,20 @@ export default function PublicPlacePage() {
     for (let m = openM; m + segStep <= closeM; m += segStep) {
       const s = toHHMM(m);
       const e = toHHMM(m + segStep);
-      const isBusy = bookedSlots.some((b) => overlaps(s, e, b.start_time, b.end_time));
-      segments.push({ start: s, end: e, isBusy });
+      const taken = bookedSlots.filter((b) => overlaps(s, e, b.start_time, b.end_time)).length;
+      segments.push({ start: s, end: e, taken, remaining: Math.max(0, capacity - taken), isBusy: taken >= capacity });
     }
     return segments;
-  }, [place, bookedSlots]);
+  }, [place, bookedSlots, capacity]);
 
   const isRangeValidAndFree = useMemo(() => {
     if (!startTime || !endTime) return false;
     if (toMin(startTime) >= toMin(endTime)) return false;
-    return !bookedSlots.some((b) => overlaps(startTime, endTime, b.start_time, b.end_time));
-  }, [startTime, endTime, bookedSlots]);
+    const overlappingCount = bookedSlots.filter((b) =>
+      overlaps(startTime, endTime, b.start_time, b.end_time)
+    ).length;
+    return overlappingCount < capacity;
+  }, [startTime, endTime, bookedSlots, capacity]);
 
   // Клик по свободному интервалу выбирает его как бронь (один интервал)
   function handleSegmentClick(seg) {
@@ -188,29 +202,22 @@ export default function PublicPlacePage() {
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <div className="overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white shadow-xl shadow-slate-900/5">
         {place.image_url && (
-          <div className="relative">
+          <div className="flex items-center justify-center bg-slate-100/70 p-2">
             <img
               src={resolveImageUrl(place.image_url)}
               alt={place.title}
-              className="h-56 w-full object-cover sm:h-80"
+              className="max-h-96 w-full object-contain"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-            <span className="absolute bottom-4 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur sm:bottom-5 sm:left-7">
-              <Clock className="h-3.5 w-3.5 text-violet-600" />
-              {place.open_time} — {place.close_time}
-            </span>
           </div>
         )}
 
         <div className="p-6 sm:p-10">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              {!place.image_url && (
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                  <Clock className="h-3.5 w-3.5" />
-                  {place.open_time} — {place.close_time}
-                </span>
-              )}
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                <Clock className="h-3.5 w-3.5" />
+                {place.open_time} — {place.close_time}
+              </span>
               <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
                 {place.title}
               </h1>
@@ -229,8 +236,46 @@ export default function PublicPlacePage() {
             <p className="mt-1 text-sm text-slate-500">
               Выберите дату и свободный интервал — подтверждение мгновенное.
             </p>
+            {place.allow_multiple_bookings && capacity > 1 && (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
+                На интервал можно забронировать до {capacity} человек
+              </span>
+            )}
 
-            {successBooking && (
+            {!user ? (
+              <div className="mt-6 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-8 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm">
+                  <LogIn className="h-7 w-7" />
+                </div>
+                <div className="mt-4 text-lg font-bold tracking-tight text-slate-900">
+                  Войдите, чтобы забронировать
+                </div>
+                <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
+                  Бронирование доступно после входа в аккаунт — так мы сможем связаться с вами и
+                  подтвердить визит.
+                </p>
+                <Link
+                  to={`/my-places?redirect=${encodeURIComponent(location.pathname)}`}
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>Войти</span>
+                </Link>
+              </div>
+            ) : !user.email_verified ? (
+              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800">
+                <MailWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div>
+                  <div className="font-semibold">Подтвердите почту</div>
+                  <div className="mt-1 leading-relaxed">
+                    Чтобы бронировать места, подтвердите email. Письмо со ссылкой можно отправить
+                    повторно кнопкой в баннере вверху страницы.
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                {successBooking && (
               <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div>
@@ -310,7 +355,16 @@ export default function PublicPlacePage() {
                                 : 'border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800 hover:shadow-md'
                           }`}
                         >
-                          {seg.start}–{seg.end}
+                          <span>{seg.start}–{seg.end}</span>
+                          {capacity > 1 && !seg.isBusy && (
+                            <span
+                              className={`mt-0.5 block text-[10px] font-semibold ${
+                                selected ? 'text-violet-100' : 'text-emerald-600'
+                              }`}
+                            >
+                              свободно: {seg.remaining}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -383,6 +437,8 @@ export default function PublicPlacePage() {
                 <span>Забронировать</span>
               </button>
             </form>
+              </>
+            )}
           </div>
         </div>
       </div>

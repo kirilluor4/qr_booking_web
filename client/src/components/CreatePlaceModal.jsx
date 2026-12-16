@@ -1,6 +1,6 @@
 ﻿// Модальное окно создания нового места: название, описание, фото, часы работы и шаг времени.
 import React, { useState } from 'react';
-import { X, Upload, Clock, Loader2 } from 'lucide-react';
+import { X, Upload, Clock, Loader2, Users } from 'lucide-react';
 import { apiRequest } from '../api';
 
 export default function CreatePlaceModal({ onClose, onCreated }) {
@@ -9,6 +9,8 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
   const [openTime, setOpenTime] = useState('09:00');
   const [closeTime, setCloseTime] = useState('22:00');
   const [slotDuration, setSlotDuration] = useState('30');
+  const [allowMultiple, setAllowMultiple] = useState(false);
+  const [maxBookings, setMaxBookings] = useState('2');
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -33,6 +35,8 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
       formData.append('open_time', openTime);
       formData.append('close_time', closeTime);
       formData.append('slot_duration_minutes', slotDuration);
+      formData.append('allow_multiple_bookings', String(allowMultiple));
+      formData.append('max_bookings_per_slot', String(allowMultiple ? maxBookings : 1));
       if (imageFile) {
         formData.append('image', imageFile);
       }
@@ -112,11 +116,13 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             </label>
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 text-center transition hover:border-violet-300 hover:bg-violet-50/40">
               {previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt="Предпросмотр"
-                  className="h-44 w-full rounded-xl object-cover"
-                />
+                <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
+                  <img
+                    src={previewUrl}
+                    alt="Предпросмотр"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
               ) : (
                 <>
                   <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
@@ -181,6 +187,55 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               <option value="60">1 час (60 минут)</option>
               <option value="0">Свободный выбор интервала (шаг 15 мин)</option>
             </select>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                  <Users className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-sm font-semibold text-slate-900">
+                    Разрешить несколько броней
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                    Несколько гостей смогут забронировать один интервал времени.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allowMultiple}
+                onClick={() => setAllowMultiple((v) => !v)}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                  allowMultiple ? 'bg-violet-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                    allowMultiple ? 'left-6' : 'left-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {allowMultiple && (
+              <div className="mt-3">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                  Количество разрешённых броней на интервал
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={maxBookings}
+                  onChange={(e) => setMaxBookings(e.target.value)}
+                  className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">

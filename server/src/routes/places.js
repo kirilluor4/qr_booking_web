@@ -43,7 +43,8 @@ router.get('/', async (req, res) => {
 
     const result = await db.query(
       `SELECT p.id, p.title, p.description, p.image_url, p.open_time, p.close_time,
-              p.slot_duration_minutes, p.created_at, u.name AS owner_name
+              p.slot_duration_minutes, p.allow_multiple_bookings, p.max_bookings_per_slot,
+              p.created_at, u.name AS owner_name
        FROM places p
        JOIN users u ON u.id = p.owner_id
        ${where}
@@ -63,7 +64,8 @@ router.get('/', async (req, res) => {
 router.get('/my', requireAuth, async (req, res) => {
   try {
     const placesRes = await db.query(
-      `SELECT id, owner_id, title, description, image_url, open_time, close_time, slot_duration_minutes, created_at
+      `SELECT id, owner_id, title, description, image_url, open_time, close_time,
+              slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at
        FROM places
        WHERE owner_id = $1
        ORDER BY created_at DESC`,
@@ -119,6 +121,8 @@ router.post(
       open_time = '09:00',
       close_time = '22:00',
       slot_duration_minutes = 30,
+      allow_multiple_bookings = false,
+      max_bookings_per_slot = 1,
     } = req.body;
 
     if (!title || !String(title).trim()) {
@@ -135,14 +139,20 @@ router.post(
     const allowedDurations = [0, 15, 30, 60, 120];
     const finalSlotDuration = allowedDurations.includes(slotDuration) ? slotDuration : 30;
 
+    const allowMultiple = ['true', '1', 'on'].includes(String(allow_multiple_bookings).toLowerCase());
+    const parsedMax = parseInt(max_bookings_per_slot, 10);
+    const finalMax = allowMultiple ? Math.min(100, Math.max(1, Number.isNaN(parsedMax) ? 1 : parsedMax)) : 1;
+
     const imageUrl = req.file
       ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
       : '';
 
     const result = await db.query(
-      `INSERT INTO places (owner_id, title, description, image_url, open_time, close_time, slot_duration_minutes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id, owner_id, title, description, image_url, open_time, close_time, slot_duration_minutes, created_at`,
+      `INSERT INTO places (owner_id, title, description, image_url, open_time, close_time,
+                           slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING id, owner_id, title, description, image_url, open_time, close_time,
+                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at`,
       [
         req.user.id,
         String(title).trim(),
@@ -151,6 +161,8 @@ router.post(
         open_time,
         close_time,
         finalSlotDuration,
+        allowMultiple,
+        finalMax,
       ]
     );
 
@@ -169,7 +181,8 @@ router.get('/:id', async (req, res) => {
     const date = req.query.date;
 
     const placeRes = await db.query(
-      `SELECT id, title, description, image_url, open_time, close_time, slot_duration_minutes, created_at
+      `SELECT id, title, description, image_url, open_time, close_time, slot_duration_minutes,
+              allow_multiple_bookings, max_bookings_per_slot, created_at
        FROM places
        WHERE id = $1`,
       [id]
@@ -197,6 +210,38 @@ router.get('/:id', async (req, res) => {
   } catch (err) {
     console.error('Get public place error:', err);
     return res.status(500).json({ error: 'Ошибка при загрузке места' });
+  }
+});
+
+// PATCH /api/places/:id — настройки вместимости: несколько броней на один интервал
+router.patch('/:id', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const isAdmin = req.user.role === 'admin';
+
+    const allowMultiple =
+      req.body.allow_multiple_bookings === true ||
+      ['true', '1', 'on'].includes(String(req.body.allow_multiple_bookings).toLowerCase());
+    const parsedMax = parseInt(req.body.max_bookings_per_slot, 10);
+    const finalMax = allowMultiple ? Math.min(100, Math.max(1, Number.isNaN(parsedMax) ? 1 : parsedMax)) : 1;
+
+    const updated = await db.query(
+      `UPDATE places
+       SET allow_multiple_bookings = $1, max_bookings_per_slot = $2
+       WHERE id = $3 AND (owner_id = $4 OR $5::boolean)
+       RETURNING id, owner_id, title, description, image_url, open_time, close_time,
+                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at`,
+      [allowMultiple, finalMax, id, req.user.id, isAdmin]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Место не найдено или нет прав на изменение' });
+    }
+
+    return res.json({ place: updated.rows[0] });
+  } catch (err) {
+    console.error('Update place settings error:', err);
+    return res.status(500).json({ error: 'Ошибка при сохранении настроек места' });
   }
 });
 

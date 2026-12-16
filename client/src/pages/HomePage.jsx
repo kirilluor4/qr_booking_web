@@ -108,11 +108,11 @@ export default function HomePage() {
                 className="group overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-900/10"
               >
                 {place.image_url ? (
-                  <div className="overflow-hidden">
+                  <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-slate-100 p-2">
                     <img
                       src={resolveImageUrl(place.image_url)}
                       alt={place.title}
-                      className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                 ) : (

@@ -8,13 +8,17 @@ const { requireAuth, requireAdmin } = require('../middleware/auth');
 const router = express.Router();
 const uploadDir = path.join(__dirname, '../../uploads');
 
-// GET /api/admin/users — список пользователей
+// GET /api/admin/users — список пользователей со всеми данными профиля и статистикой
 router.get('/users', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const result = await db.query(
-      `SELECT id, name, email, role, is_blocked, created_at
-       FROM users
-       ORDER BY created_at DESC`
+      `SELECT u.id, u.name, u.email, u.role, u.is_blocked, u.email_verified,
+              u.created_at, u.last_login_at,
+              (SELECT COUNT(*)::int FROM places p WHERE p.owner_id = u.id) AS places_count,
+              (SELECT COUNT(*)::int FROM bookings b WHERE b.user_id = u.id) AS bookings_count,
+              (SELECT COUNT(*)::int FROM support_messages s WHERE s.user_id = u.id) AS support_count
+       FROM users u
+       ORDER BY u.created_at DESC`
     );
     return res.json({ users: result.rows });
   } catch (err) {
@@ -39,7 +43,7 @@ router.patch('/users/:id/block', requireAuth, requireAdmin, async (req, res) => 
 
     const updated = await db.query(
       `UPDATE users SET is_blocked = $1 WHERE id = $2
-       RETURNING id, name, email, role, is_blocked, created_at`,
+       RETURNING id, name, email, role, is_blocked, email_verified, created_at, last_login_at`,
       [blocked, id]
     );
     return res.json({ user: updated.rows[0] });
@@ -91,18 +95,43 @@ router.delete('/places/:id', requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+// GET /api/admin/support/unread — общее количество непрочитанных сообщений поддержки
+router.get('/support/unread', requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const result = await db.query(
+      `SELECT COUNT(*)::int AS unread
+       FROM support_messages
+       WHERE sender_role = 'user' AND is_read = FALSE`
+    );
+    return res.json({ unread: result.rows[0]?.unread || 0 });
+  } catch (err) {
+    console.error('Admin support unread error:', err);
+    return res.status(500).json({ error: 'Не удалось получить количество уведомлений' });
+  }
+});
+
 // GET /api/admin/support — все диалоги поддержки (последнее сообщение каждого пользователя)
 router.get('/support', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const result = await db.query(
       `SELECT u.id AS user_id, u.name AS user_name, u.email AS user_email,
-              s.message AS last_message, s.sender_role AS last_sender,
-              s.created_at AS last_message_at,
-              COUNT(s.id) FILTER (WHERE s.sender_role = 'user' AND s.is_read = FALSE)::int AS unread
+              last_msg.message AS last_message, last_msg.sender_role AS last_sender,
+              last_msg.created_at AS last_message_at,
+              COALESCE(unread.cnt, 0) AS unread
        FROM users u
-       JOIN support_messages s ON s.user_id = u.id
-       GROUP BY u.id, s.message, s.sender_role, s.created_at
-       ORDER BY s.created_at DESC`
+       JOIN LATERAL (
+         SELECT message, sender_role, created_at
+         FROM support_messages s
+         WHERE s.user_id = u.id
+         ORDER BY created_at DESC
+         LIMIT 1
+       ) last_msg ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*)::int AS cnt
+         FROM support_messages s
+         WHERE s.user_id = u.id AND s.sender_role = 'user' AND s.is_read = FALSE
+       ) unread ON TRUE
+       ORDER BY last_msg.created_at DESC`
     );
     return res.json({ dialogs: result.rows });
   } catch (err) {

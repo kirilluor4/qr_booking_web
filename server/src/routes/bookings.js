@@ -6,8 +6,8 @@ const { isValidTimeFormat, timeToMinutes, intervalsOverlap } = require('../utils
 
 const router = express.Router();
 
-// POST /api/bookings — публичное бронирование гостем
-router.post('/', async (req, res) => {
+// POST /api/bookings — бронирование только авторизованным пользователем с подтверждённой почтой
+router.post('/', requireAuth, async (req, res) => {
   try {
     const {
       place_id,
@@ -18,7 +18,28 @@ router.post('/', async (req, res) => {
       end_time,
     } = req.body;
 
-    if (!place_id || !guest_name || !guest_contact || !booking_date || !start_time || !end_time) {
+    const userRes = await db.query(
+      'SELECT id, name, email, is_blocked, email_verified FROM users WHERE id = $1',
+      [req.user.id]
+    );
+    if (userRes.rows.length === 0) {
+      return res.status(401).json({ error: 'Пользователь не найден' });
+    }
+    const account = userRes.rows[0];
+    if (account.is_blocked) {
+      return res.status(403).json({ error: 'Ваш аккаунт заблокирован администратором' });
+    }
+    if (!account.email_verified) {
+      return res.status(403).json({
+        error: 'Подтвердите почту, чтобы бронировать места',
+        code: 'EMAIL_NOT_VERIFIED',
+      });
+    }
+
+    const finalGuestName = String(guest_name || account.name || '').trim();
+    const finalGuestContact = String(guest_contact || account.email || '').trim();
+
+    if (!place_id || !finalGuestName || !finalGuestContact || !booking_date || !start_time || !end_time) {
       return res.status(400).json({ error: 'Заполните все обязательные поля бронирования' });
     }
 
@@ -37,7 +58,8 @@ router.post('/', async (req, res) => {
     }
 
     const placeRes = await db.query(
-      'SELECT id, open_time, close_time FROM places WHERE id = $1',
+      `SELECT id, open_time, close_time, allow_multiple_bookings, max_bookings_per_slot
+       FROM places WHERE id = $1`,
       [place_id]
     );
     if (placeRes.rows.length === 0) {
@@ -62,25 +84,33 @@ router.post('/', async (req, res) => {
       [place_id, booking_date]
     );
 
-    const hasConflict = existingRes.rows.some((b) =>
-      intervalsOverlap(start_time, end_time, b.start_time, b.end_time)
-    );
+    const capacity = place.allow_multiple_bookings
+      ? Math.max(1, Number(place.max_bookings_per_slot) || 1)
+      : 1;
 
-    if (hasConflict) {
+    const overlappingCount = existingRes.rows.filter((b) =>
+      intervalsOverlap(start_time, end_time, b.start_time, b.end_time)
+    ).length;
+
+    if (overlappingCount >= capacity) {
       return res.status(409).json({
-        error: 'Выбранный интервал пересекается с уже существующей бронью',
+        error:
+          capacity > 1
+            ? `На выбранное время уже достигнут лимит броней (${capacity})`
+            : 'Выбранный интервал пересекается с уже существующей бронью',
       });
     }
 
     const insertRes = await db.query(
-      `INSERT INTO bookings (place_id, guest_name, guest_contact, booking_date, start_time, end_time, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'confirmed')
-       RETURNING id, place_id, guest_name, guest_contact, booking_date::text AS booking_date,
+      `INSERT INTO bookings (place_id, user_id, guest_name, guest_contact, booking_date, start_time, end_time, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'confirmed')
+       RETURNING id, place_id, user_id, guest_name, guest_contact, booking_date::text AS booking_date,
                  start_time, end_time, status, created_at`,
       [
         place_id,
-        String(guest_name).trim(),
-        String(guest_contact).trim(),
+        account.id,
+        finalGuestName,
+        finalGuestContact,
         booking_date,
         start_time,
         end_time,

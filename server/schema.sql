@@ -10,6 +10,12 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'owner', 'admin')),
   is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
+  email_verified BOOLEAN NOT NULL DEFAULT TRUE,
+  last_login_at TIMESTAMPTZ,
+  reset_token_hash TEXT,
+  reset_token_expires TIMESTAMPTZ,
+  email_verification_token_hash TEXT,
+  email_verification_expires TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -23,6 +29,8 @@ CREATE TABLE IF NOT EXISTS places (
   open_time VARCHAR(5) NOT NULL DEFAULT '09:00', -- формат HH:MM
   close_time VARCHAR(5) NOT NULL DEFAULT '22:00', -- формат HH:MM
   slot_duration_minutes INT NOT NULL DEFAULT 30, -- шаг слота/выбора (15, 30, 60 или 0 для свободного выбора с шагом 15 мин)
+  allow_multiple_bookings BOOLEAN NOT NULL DEFAULT FALSE, -- разрешить несколько броней на один интервал
+  max_bookings_per_slot INT NOT NULL DEFAULT 1, -- сколько броней допустимо на один интервал
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -32,6 +40,7 @@ CREATE INDEX IF NOT EXISTS idx_places_owner_id ON places(owner_id);
 CREATE TABLE IF NOT EXISTS bookings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   place_id UUID NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
   guest_name VARCHAR(120) NOT NULL,
   guest_contact VARCHAR(160) NOT NULL, -- телефон или @username в Telegram
   booking_date DATE NOT NULL, -- YYYY-MM-DD

@@ -1,5 +1,5 @@
 ﻿// Админ-панель: блокировка аккаунтов, удаление чужих мест и чат поддержки с пользователями.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import {
   ShieldAlert,
   Trash2,
@@ -11,6 +11,10 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { apiRequest } from '../api';
+
+function formatDateTime(value) {
+  return value ? new Date(value).toLocaleString('ru-RU') : '—';
+}
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('users'); // 'users' | 'places' | 'support'
@@ -24,6 +28,7 @@ export default function AdminDashboard() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatText, setChatText] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
+  const [expandedUserId, setExpandedUserId] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -47,6 +52,24 @@ export default function AdminDashboard() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Периодическое обновление диалогов поддержки, чтобы уведомления появлялись без перезагрузки
+  useEffect(() => {
+    let active = true;
+    async function refreshDialogs() {
+      try {
+        const d = await apiRequest('/admin/support');
+        if (active) setDialogs(d.dialogs || []);
+      } catch {
+        // тихо игнорируем ошибки опроса
+      }
+    }
+    const timer = setInterval(refreshDialogs, 20000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   async function toggleBlock(user) {
     try {
@@ -78,6 +101,7 @@ export default function AdminDashboard() {
       const data = await apiRequest(`/admin/support/${dialog.user_id}`);
       setChatMessages(data.messages || []);
       setDialogs((prev) => prev.map((d) => (d.user_id === dialog.user_id ? { ...d, unread: 0 } : d)));
+      window.dispatchEvent(new Event('support-unread-changed'));
     } catch (err) {
       alert(err.message);
     } finally {
@@ -176,6 +200,8 @@ export default function AdminDashboard() {
     );
   }
 
+  const supportUnread = dialogs.reduce((sum, d) => sum + (d.unread || 0), 0);
+
   return (
     <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
       <div className="mb-8 flex items-center gap-4">
@@ -197,21 +223,28 @@ export default function AdminDashboard() {
 
       <div className="mb-8 inline-grid grid-cols-3 gap-1 rounded-2xl border border-slate-200/70 bg-white p-1.5 text-sm font-semibold shadow-sm">
         {[
-          { key: 'users', label: 'Пользователи' },
-          { key: 'places', label: 'Места' },
-          { key: 'support', label: `Поддержка${dialogs.some((d) => d.unread > 0) ? ' ●' : ''}` },
+          { key: 'users', label: 'Пользователи', badge: 0 },
+          { key: 'places', label: 'Места', badge: 0 },
+          { key: 'support', label: 'Поддержка', badge: supportUnread },
         ].map((t) => (
           <button
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`rounded-xl px-5 py-2.5 transition ${
+            className={`relative rounded-xl px-5 py-2.5 transition ${
               tab === t.key
                 ? 'bg-slate-900 text-white shadow-md shadow-slate-900/15'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            {t.label}
+            <span className="inline-flex items-center gap-1.5">
+              {t.label}
+              {t.badge > 0 && (
+                <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm">
+                  {t.badge > 99 ? '99+' : t.badge}
+                </span>
+              )}
+            </span>
           </button>
         ))}
       </div>
@@ -232,66 +265,149 @@ export default function AdminDashboard() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/50 text-xs uppercase tracking-widest text-slate-500">
               <tr>
-                <th className="px-5 py-4 font-semibold">Имя</th>
-                <th className="px-5 py-4 font-semibold">Email</th>
+                <th className="px-5 py-4 font-semibold">Пользователь</th>
                 <th className="px-5 py-4 font-semibold">Роль</th>
+                <th className="px-5 py-4 font-semibold">Почта</th>
+                <th className="px-5 py-4 font-semibold">Регистрация</th>
                 <th className="px-5 py-4 font-semibold">Статус</th>
                 <th className="px-5 py-4" />
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr
-                  key={u.id}
-                  className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/50"
-                >
-                  <td className="px-5 py-4 font-semibold text-slate-900">{u.name}</td>
-                  <td className="px-5 py-4 text-slate-500">{u.email}</td>
-                  <td className="px-5 py-4">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                      {u.role}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    {u.is_blocked ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/10">
-                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                        Заблокирован
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        Активен
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-5 py-4 text-right">
-                    {u.role !== 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => toggleBlock(u)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                          u.is_blocked
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                            : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
-                        }`}
-                      >
-                        {u.is_blocked ? (
-                          <>
-                            <Unlock className="h-3.5 w-3.5" />
-                            <span>Разблокировать</span>
-                          </>
+              {users.map((u) => {
+                const expanded = expandedUserId === u.id;
+                return (
+                  <Fragment key={u.id}>
+                    <tr className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/50">
+                      <td className="px-5 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedUserId(expanded ? null : u.id)}
+                          className="text-left"
+                        >
+                          <div className="font-semibold text-slate-900">{u.name}</div>
+                          <div className="mt-0.5 text-xs text-slate-500">{u.email}</div>
+                        </button>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        {u.email_verified ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            Подтверждена
+                          </span>
                         ) : (
-                          <>
-                            <Ban className="h-3.5 w-3.5" />
-                            <span>Заблокировать</span>
-                          </>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/10">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            Не подтверждена
+                          </span>
                         )}
-                      </button>
+                      </td>
+                      <td className="px-5 py-4 text-xs font-medium text-slate-500">
+                        {formatDateTime(u.created_at)}
+                      </td>
+                      <td className="px-5 py-4">
+                        {u.is_blocked ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/10">
+                            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                            Заблокирован
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            Активен
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedUserId(expanded ? null : u.id)}
+                            className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+                          >
+                            {expanded ? 'Свернуть' : 'Подробнее'}
+                          </button>
+                          {u.role !== 'admin' && (
+                            <button
+                              type="button"
+                              onClick={() => toggleBlock(u)}
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                                u.is_blocked
+                                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                              }`}
+                            >
+                              {u.is_blocked ? (
+                                <>
+                                  <Unlock className="h-3.5 w-3.5" />
+                                  <span>Разблокировать</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Ban className="h-3.5 w-3.5" />
+                                  <span>Заблокировать</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+
+                    {expanded && (
+                      <tr className="border-b border-slate-50 bg-slate-50/60">
+                        <td colSpan={6} className="px-5 py-5">
+                          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">ID</div>
+                              <div className="mt-1 break-all font-medium text-slate-800">{u.id}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Email</div>
+                              <div className="mt-1 font-medium text-slate-800">{u.email}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Роль</div>
+                              <div className="mt-1 font-medium text-slate-800">{u.role}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Зарегистрирован</div>
+                              <div className="mt-1 font-medium text-slate-800">{formatDateTime(u.created_at)}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Последний вход</div>
+                              <div className="mt-1 font-medium text-slate-800">{formatDateTime(u.last_login_at)}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Почта</div>
+                              <div className="mt-1 font-medium text-slate-800">
+                                {u.email_verified ? 'Подтверждена' : 'Не подтверждена'}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Создано мест</div>
+                              <div className="mt-1 font-medium text-slate-800">{u.places_count ?? 0}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Бронирований</div>
+                              <div className="mt-1 font-medium text-slate-800">{u.bookings_count ?? 0}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Обращений в поддержку</div>
+                              <div className="mt-1 font-medium text-slate-800">{u.support_count ?? 0}</div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                </tr>
-              ))}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

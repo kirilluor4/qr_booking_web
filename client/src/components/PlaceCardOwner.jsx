@@ -1,5 +1,5 @@
 ﻿// Карточка места в кабинете владельца: инфо, список броней, QR-код и действия (удаление, отмена).
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import {
   Copy,
@@ -10,16 +10,51 @@ import {
   ExternalLink,
   Trash2,
   XCircle,
+  Users,
+  Loader2,
 } from 'lucide-react';
 import { PUBLIC_BASE_URL, resolveImageUrl } from '../api';
 
-export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }) {
+export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, onSaveSettings }) {
   const qrCanvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
+
+  const [allowMultiple, setAllowMultiple] = useState(Boolean(place.allow_multiple_bookings));
+  const [maxBookings, setMaxBookings] = useState(
+    String(place.max_bookings_per_slot ?? 1)
+  );
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
+
+  useEffect(() => {
+    setAllowMultiple(Boolean(place.allow_multiple_bookings));
+    setMaxBookings(String(place.max_bookings_per_slot ?? 1));
+  }, [place.allow_multiple_bookings, place.max_bookings_per_slot]);
 
   const publicUrl = `${PUBLIC_BASE_URL}/place/${place.id}`;
   const activeBookings = (place.bookings || []).filter((b) => b.status === 'confirmed');
   const allBookings = place.bookings || [];
+
+  async function handleSaveSettings() {
+    if (!onSaveSettings) return;
+    setSettingsError('');
+    setSettingsSaved(false);
+    setSavingSettings(true);
+    try {
+      const count = Math.min(100, Math.max(1, parseInt(maxBookings, 10) || 1));
+      await onSaveSettings(place.id, {
+        allow_multiple_bookings: allowMultiple,
+        max_bookings_per_slot: allowMultiple ? count : 1,
+      });
+      setSettingsSaved(true);
+      setTimeout(() => setSettingsSaved(false), 2000);
+    } catch (err) {
+      setSettingsError(err.message);
+    } finally {
+      setSavingSettings(false);
+    }
+  }
 
   async function handleCopyLink() {
     try {
@@ -48,11 +83,13 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }
         <div className="space-y-5 lg:col-span-7">
           <div className="flex flex-col gap-5 sm:flex-row">
             {place.image_url ? (
-              <img
-                src={resolveImageUrl(place.image_url)}
-                alt={place.title}
-                className="h-32 w-full rounded-2xl object-cover sm:w-44"
-              />
+              <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-100 p-1.5 sm:w-44">
+                <img
+                  src={resolveImageUrl(place.image_url)}
+                  alt={place.title}
+                  className="h-full w-full object-contain"
+                />
+              </div>
             ) : (
               <div className="flex h-32 w-full items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400 sm:w-44">
                 Без фото
@@ -65,6 +102,11 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">
                   Активных броней: {activeBookings.length}
                 </span>
+                {allowMultiple && (
+                  <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 ring-1 ring-inset ring-violet-600/10">
+                    До {Math.max(1, parseInt(maxBookings, 10) || 1)} на слот
+                  </span>
+                )}
               </div>
 
               {place.description && (
@@ -88,6 +130,86 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
+            </div>
+          </div>
+
+          {/* Настройки бронирования */}
+          <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                  <Users className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-sm font-semibold text-slate-900">
+                    Разрешить несколько броней
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                    Если выключено — на один интервал времени может быть только одна бронь.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allowMultiple}
+                onClick={() => {
+                  setAllowMultiple((v) => !v);
+                  setSettingsSaved(false);
+                  setSettingsError('');
+                }}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                  allowMultiple ? 'bg-violet-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                    allowMultiple ? 'left-6' : 'left-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {allowMultiple && (
+              <div className="mt-3">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                  Количество разрешённых броней на интервал
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={maxBookings}
+                  onChange={(e) => {
+                    setMaxBookings(e.target.value);
+                    setSettingsSaved(false);
+                    setSettingsError('');
+                  }}
+                  className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
+                />
+              </div>
+            )}
+
+            <div className="mt-3 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                disabled={savingSettings || !onSaveSettings}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-slate-900/10 transition hover:bg-slate-800 disabled:opacity-60"
+              >
+                {savingSettings ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" />
+                )}
+                <span>Сохранить</span>
+              </button>
+              {settingsSaved && (
+                <span className="text-xs font-semibold text-emerald-600">Настройки сохранены</span>
+              )}
+              {settingsError && (
+                <span className="text-xs font-semibold text-rose-600">{settingsError}</span>
+              )}
             </div>
           </div>
 

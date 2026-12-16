@@ -42,6 +42,19 @@ export default function OwnerDashboard({ user }) {
     }
   }
 
+  async function handleSaveSettings(placeId, settings) {
+    const data = await apiRequest(`/places/${placeId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(settings),
+    });
+    setPlaces((prev) =>
+      prev.map((p) =>
+        p.id === placeId ? { ...p, ...data.place, bookings: p.bookings } : p
+      )
+    );
+    return data.place;
+  }
+
   async function handleCancelBooking(bookingId) {
     try {
       const data = await apiRequest(`/bookings/${bookingId}/cancel`, { method: 'PATCH' });
@@ -136,6 +149,7 @@ export default function OwnerDashboard({ user }) {
               place={place}
               onDeletePlace={handleDeletePlace}
               onCancelBooking={handleCancelBooking}
+              onSaveSettings={handleSaveSettings}
             />
           ))}
         </div>

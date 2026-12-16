@@ -25,6 +25,19 @@ async function runMigrations() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`,
     `CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, created_at)`,
+    // Подтверждение почты, восстановление пароля и последний вход
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_hash TEXT`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expires TIMESTAMPTZ`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verification_token_hash TEXT`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verification_expires TIMESTAMPTZ`,
+    // Настройки вместимости мест: несколько броней на один интервал
+    `ALTER TABLE places ADD COLUMN IF NOT EXISTS allow_multiple_bookings BOOLEAN NOT NULL DEFAULT FALSE`,
+    `ALTER TABLE places ADD COLUMN IF NOT EXISTS max_bookings_per_slot INT NOT NULL DEFAULT 1`,
+    // Привязка брони к аккаунту пользователя
+    `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES users(id) ON DELETE SET NULL`,
+    `CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings(user_id)`,
   ];
   for (const sql of migrations) {
     try {

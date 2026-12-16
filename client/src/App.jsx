@@ -11,6 +11,9 @@ import RulesPage from './pages/RulesPage';
 import OwnerDashboard from './pages/OwnerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import PublicPlacePage from './pages/PublicPlacePage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
+import EmailVerificationBanner from './components/EmailVerificationBanner';
 
 function OwnerArea({ user, setUser }) {
   return user ? (
@@ -46,6 +49,11 @@ export default function App() {
       }
     }
     checkSession();
+
+    // Обновление данных пользователя после подтверждения почты в другой вкладке/окне
+    const handleAuthChanged = () => checkSession();
+    window.addEventListener('auth-changed', handleAuthChanged);
+    return () => window.removeEventListener('auth-changed', handleAuthChanged);
   }, []);
 
   function handleLogout() {
@@ -67,6 +75,8 @@ export default function App() {
 
         <Navbar user={user} onLogout={handleLogout} />
 
+        {user && !user.email_verified && <EmailVerificationBanner user={user} />}
+
         <main className="flex-1">
           {checkingAuth ? (
             <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-slate-500">
@@ -79,7 +89,9 @@ export default function App() {
               <Route path="/rules" element={<RulesPage />} />
               <Route path="/my-places" element={<OwnerArea user={user} setUser={setUser} />} />
               <Route path="/admin" element={user?.role === 'admin' ? <AdminArea /> : <OwnerArea user={user} setUser={setUser} />} />
-              <Route path="/place/:id" element={<PublicPlacePage />} />
+              <Route path="/place/:id" element={<PublicPlacePage user={user} />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
             </Routes>
           )}
         </main>

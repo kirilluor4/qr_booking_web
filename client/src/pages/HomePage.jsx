@@ -4,6 +4,14 @@ import { Link } from 'react-router-dom';
 import { Search, MapPin, Clock, Loader2 } from 'lucide-react';
 import { apiRequest, resolveImageUrl } from '../api';
 
+// Подписи шаблонов места для карточек на главной
+const TEMPLATE_LABELS = {
+  standard: null,
+  cinema: 'Кино',
+  kids_room: 'Детская комната',
+  aquapark: 'Аквапарк',
+};
+
 export default function HomePage() {
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState([]);
@@ -118,9 +126,14 @@ export default function HomePage() {
                   </div>
                 )}
                 <div className="p-5 sm:p-6">
-                  <h3 className="text-lg font-bold tracking-tight text-emerald-50 transition-colors group-hover:text-[#f0c9a6]">
-                    {place.title}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-lg font-bold tracking-tight text-emerald-50 transition-colors group-hover:text-[#f0c9a6]">
+                      {place.title}
+                    </h3>
+                    {TEMPLATE_LABELS[place.template] && (
+                      <span className="chip-bronze">{TEMPLATE_LABELS[place.template]}</span>
+                    )}
+                  </div>
                   {place.description && (
                     <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-emerald-100/55">
                       {place.description}

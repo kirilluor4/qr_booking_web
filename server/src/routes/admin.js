@@ -13,6 +13,7 @@ router.get('/users', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const result = await db.query(
       `SELECT u.id, u.name, u.email, u.role, u.is_blocked, u.email_verified,
+              u.apartment, u.phone,
               u.created_at, u.last_login_at,
               (SELECT COUNT(*)::int FROM places p WHERE p.owner_id = u.id) AS places_count,
               (SELECT COUNT(*)::int FROM bookings b WHERE b.user_id = u.id) AS bookings_count,
@@ -43,7 +44,8 @@ router.patch('/users/:id/block', requireAuth, requireAdmin, async (req, res) => 
 
     const updated = await db.query(
       `UPDATE users SET is_blocked = $1 WHERE id = $2
-       RETURNING id, name, email, role, is_blocked, email_verified, created_at, last_login_at`,
+       RETURNING id, name, email, role, is_blocked, email_verified, apartment, phone,
+                 created_at, last_login_at`,
       [blocked, id]
     );
     return res.json({ user: updated.rows[0] });

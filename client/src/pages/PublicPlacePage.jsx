@@ -11,6 +11,9 @@ import {
   Phone,
   LogIn,
   MailWarning,
+  Clapperboard,
+  BookOpen,
+  Ticket,
 } from 'lucide-react';
 import { apiRequest, resolveImageUrl } from '../api';
 
@@ -228,6 +231,51 @@ export default function PublicPlacePage({ user }) {
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-emerald-100/65">
               {place.description}
             </p>
+          )}
+
+          {/* Данные шаблона: кино — фильмы и сеансы; детская комната/аквапарк — правила */}
+          {place.template === 'cinema' && Array.isArray(place.meta?.films) && place.meta.films.length > 0 && (
+            <div className="panel-soft mt-6 p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-50">
+                  Фильмы и сеансы
+                </span>
+              </div>
+              <div className="space-y-3">
+                {place.meta.films.map((film, i) => (
+                  <div key={i} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-50">
+                      <Ticket className="h-4 w-4 shrink-0 text-[#d9a37a]" />
+                      <span>{film.title}</span>
+                    </div>
+                    {Array.isArray(film.times) && film.times.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
+                        {film.times.map((t, j) => (
+                          <span key={j} className="chip-bronze !px-2.5 !py-0.5 tabular-nums">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(place.template === 'kids_room' || place.template === 'aquapark') && place.meta?.rules && (
+            <div className="panel-soft mt-6 p-5">
+              <div className="mb-2 flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-[#d9a37a]" />
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-50">
+                  Правила посещения
+                </span>
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-emerald-100/70">
+                {place.meta.rules}
+              </p>
+            </div>
           )}
 
           {/* Интерактивный модуль бронирования */}

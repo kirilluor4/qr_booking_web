@@ -38,6 +38,12 @@ async function runMigrations() {
     // Привязка брони к аккаунту пользователя
     `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES users(id) ON DELETE SET NULL`,
     `CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings(user_id)`,
+    // Контакты пользователя: блок/квартира и телефон
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS apartment VARCHAR(120)`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(40)`,
+    // Шаблоны мест: standard, cinema, kids_room, aquapark + произвольные данные шаблона
+    `ALTER TABLE places ADD COLUMN IF NOT EXISTS template VARCHAR(30) NOT NULL DEFAULT 'standard'`,
+    `ALTER TABLE places ADD COLUMN IF NOT EXISTS meta JSONB NOT NULL DEFAULT '{}'::jsonb`,
   ];
   for (const sql of migrations) {
     try {

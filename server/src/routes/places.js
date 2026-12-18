@@ -9,6 +9,48 @@ const { isValidTimeFormat, timeToMinutes } = require('../utils/time');
 
 const router = express.Router();
 
+// Допустимые шаблоны мест
+const TEMPLATES = ['standard', 'cinema', 'kids_room', 'aquapark'];
+
+// Нормализация данных шаблона места, пришедших из формы (meta — JSON-строка из FormData)
+function sanitizeMeta(template, rawMeta) {
+  let parsed = {};
+  if (rawMeta) {
+    try {
+      parsed = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta;
+    } catch {
+      parsed = {};
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) parsed = {};
+  }
+
+  if (template === 'cinema') {
+    // films: [{ title, times: ['10:00', ...] }]
+    const films = Array.isArray(parsed.films)
+      ? parsed.films
+          .map((f) => ({
+            title: String(f?.title || '').trim().slice(0, 160),
+            times: Array.isArray(f?.times)
+              ? f.times
+                  .map((t) => String(t).trim())
+                  .filter((t) => /^\d{2}:\d{2}$/.test(t))
+                  .slice(0, 20)
+              : [],
+          }))
+          .filter((f) => f.title)
+          .slice(0, 30)
+      : [];
+    return { films };
+  }
+
+  if (template === 'kids_room' || template === 'aquapark') {
+    // rules: правила посещения (текст)
+    return { rules: String(parsed.rules || '').trim().slice(0, 4000) };
+  }
+
+  return {};
+}
+
 // Фото хранятся в памяти и конвертируются в data URL для записи в БД
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -44,7 +86,7 @@ router.get('/', async (req, res) => {
     const result = await db.query(
       `SELECT p.id, p.title, p.description, p.image_url, p.open_time, p.close_time,
               p.slot_duration_minutes, p.allow_multiple_bookings, p.max_bookings_per_slot,
-              p.created_at, u.name AS owner_name
+              p.template, p.meta, p.created_at, u.name AS owner_name
        FROM places p
        JOIN users u ON u.id = p.owner_id
        ${where}
@@ -65,7 +107,8 @@ router.get('/my', requireAuth, async (req, res) => {
   try {
     const placesRes = await db.query(
       `SELECT id, owner_id, title, description, image_url, open_time, close_time,
-              slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at
+              slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot,
+              template, meta, created_at
        FROM places
        WHERE owner_id = $1
        ORDER BY created_at DESC`,
@@ -123,6 +166,8 @@ router.post(
       slot_duration_minutes = 30,
       allow_multiple_bookings = false,
       max_bookings_per_slot = 1,
+      template = 'standard',
+      meta,
     } = req.body;
 
     if (!title || !String(title).trim()) {
@@ -134,6 +179,9 @@ router.post(
     if (timeToMinutes(open_time) >= timeToMinutes(close_time)) {
       return res.status(400).json({ error: 'Время открытия должно быть раньше времени закрытия' });
     }
+
+    const finalTemplate = TEMPLATES.includes(template) ? template : 'standard';
+    const finalMeta = sanitizeMeta(finalTemplate, meta);
 
     const slotDuration = Number(slot_duration_minutes);
     const allowedDurations = [0, 15, 30, 60, 120];
@@ -149,10 +197,12 @@ router.post(
 
     const result = await db.query(
       `INSERT INTO places (owner_id, title, description, image_url, open_time, close_time,
-                           slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                           slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot,
+                           template, meta)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
        RETURNING id, owner_id, title, description, image_url, open_time, close_time,
-                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at`,
+                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot,
+                 template, meta, created_at`,
       [
         req.user.id,
         String(title).trim(),
@@ -163,6 +213,8 @@ router.post(
         finalSlotDuration,
         allowMultiple,
         finalMax,
+        finalTemplate,
+        JSON.stringify(finalMeta),
       ]
     );
 
@@ -182,7 +234,7 @@ router.get('/:id', async (req, res) => {
 
     const placeRes = await db.query(
       `SELECT id, title, description, image_url, open_time, close_time, slot_duration_minutes,
-              allow_multiple_bookings, max_bookings_per_slot, created_at
+              allow_multiple_bookings, max_bookings_per_slot, template, meta, created_at
        FROM places
        WHERE id = $1`,
       [id]
@@ -230,7 +282,8 @@ router.patch('/:id', requireAuth, async (req, res) => {
        SET allow_multiple_bookings = $1, max_bookings_per_slot = $2
        WHERE id = $3 AND (owner_id = $4 OR $5::boolean)
        RETURNING id, owner_id, title, description, image_url, open_time, close_time,
-                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot, created_at`,
+                 slot_duration_minutes, allow_multiple_bookings, max_bookings_per_slot,
+                 template, meta, created_at`,
       [allowMultiple, finalMax, id, req.user.id, isAdmin]
     );
 

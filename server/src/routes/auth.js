@@ -47,6 +47,8 @@ function publicUser(row) {
     email: row.email,
     role: row.role,
     email_verified: row.email_verified,
+    apartment: row.apartment ?? null,
+    phone: row.phone ?? null,
     created_at: row.created_at,
   };
 }
@@ -54,7 +56,7 @@ function publicUser(row) {
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, apartment, phone } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Укажите имя, email и пароль' });
     }
@@ -76,15 +78,17 @@ router.post('/register', async (req, res) => {
     const verifyHash = hashToken(verifyToken);
 
     const result = await db.query(
-      `INSERT INTO users (name, email, password_hash, role, email_verified,
+      `INSERT INTO users (name, email, password_hash, role, apartment, phone, email_verified,
                           email_verification_token_hash, email_verification_expires)
-       VALUES ($1, $2, $3, $4, FALSE, $5, NOW() + ($6 || ' hours')::interval)
-       RETURNING id, name, email, role, email_verified, created_at`,
+       VALUES ($1, $2, $3, $4, $5, $6, FALSE, $7, NOW() + ($8 || ' hours')::interval)
+       RETURNING id, name, email, role, apartment, phone, email_verified, created_at`,
       [
         String(name).trim(),
         normalizedEmail,
         passwordHash,
         finalRole,
+        apartment ? String(apartment).trim() : null,
+        phone ? String(phone).trim() : null,
         verifyHash,
         String(VERIFY_TTL_HOURS),
       ]
@@ -124,7 +128,8 @@ router.post('/login', async (req, res) => {
 
     const normalizedEmail = String(email).trim().toLowerCase();
     const result = await db.query(
-      `SELECT id, name, email, password_hash, role, is_blocked, email_verified, created_at
+      `SELECT id, name, email, password_hash, role, is_blocked, email_verified,
+              apartment, phone, created_at
        FROM users WHERE email = $1`,
       [normalizedEmail]
     );
@@ -158,7 +163,8 @@ router.post('/login', async (req, res) => {
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const result = await db.query(
-      `SELECT id, name, email, role, is_blocked, email_verified, last_login_at, created_at
+      `SELECT id, name, email, role, is_blocked, email_verified, apartment, phone,
+              last_login_at, created_at
        FROM users WHERE id = $1`,
       [req.user.id]
     );

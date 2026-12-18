@@ -1,7 +1,7 @@
 ﻿// Форма входа и регистрации с выбором типа аккаунта: пользователь или владелец места.
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Lock, Mail, User, ArrowRight, Loader2, ArrowLeft, KeyRound } from 'lucide-react';
+import { Lock, Mail, User, ArrowRight, Loader2, ArrowLeft, KeyRound, Building2, Phone } from 'lucide-react';
 import { apiRequest, setToken } from '../api';
 
 export default function AuthView({ onAuthSuccess }) {
@@ -9,6 +9,8 @@ export default function AuthView({ onAuthSuccess }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [apartment, setApartment] = useState('');
+  const [phone, setPhone] = useState('');
   const [role, setRole] = useState('user'); // 'user' | 'owner'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -25,7 +27,9 @@ export default function AuthView({ onAuthSuccess }) {
     try {
       const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
       const payload =
-        mode === 'login' ? { email, password } : { name, email, password, role };
+        mode === 'login'
+          ? { email, password }
+          : { name, email, password, role, apartment, phone };
       const data = await apiRequest(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -229,6 +233,39 @@ export default function AuthView({ onAuthSuccess }) {
                       <div className="font-semibold">Владелец места</div>
                       <div className="mt-0.5 text-xs opacity-80">Создавать свои места</div>
                     </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">
+                      Блок / квартира
+                    </label>
+                    <div className="relative">
+                      <Building2 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
+                      <input
+                        type="text"
+                        value={apartment}
+                        onChange={(e) => setApartment(e.target.value)}
+                        placeholder="Напр.: 12 или кв. 45"
+                        className="field !pl-11"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="label">
+                      Номер телефона
+                    </label>
+                    <div className="relative">
+                      <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+7 999 123-45-67"
+                        className="field !pl-11"
+                      />
+                    </div>
                   </div>
                 </div>
               </>

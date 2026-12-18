@@ -372,6 +372,14 @@ export default function AdminDashboard() {
                               <div className="mt-1 font-medium text-emerald-50">{u.role}</div>
                             </div>
                             <div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Блок / квартира</div>
+                              <div className="mt-1 font-medium text-emerald-50">{u.apartment || '—'}</div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Телефон</div>
+                              <div className="mt-1 font-medium text-emerald-50">{u.phone || '—'}</div>
+                            </div>
+                            <div>
                               <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Зарегистрирован</div>
                               <div className="mt-1 font-medium text-emerald-50">{formatDateTime(u.created_at)}</div>
                             </div>

@@ -15,6 +15,14 @@ import {
 } from 'lucide-react';
 import { PUBLIC_BASE_URL, resolveImageUrl } from '../api';
 
+// Подписи шаблонов места для карточки владельца
+const TEMPLATE_LABELS = {
+  standard: null,
+  cinema: 'Кино',
+  kids_room: 'Детская комната',
+  aquapark: 'Аквапарк',
+};
+
 export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, onSaveSettings }) {
   const qrCanvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -99,6 +107,11 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-bold tracking-tight text-emerald-50">{place.title}</h3>
+                {TEMPLATE_LABELS[place.template] && (
+                  <span className="chip-bronze">
+                    {TEMPLATE_LABELS[place.template]}
+                  </span>
+                )}
                 <span className="chip-success">
                   Активных броней: {activeBookings.length}
                 </span>

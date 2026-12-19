@@ -182,7 +182,7 @@ export default function PublicPlacePage({ user }) {
 
   if (loadingPlace) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-emerald-100/55">
+      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-faint/55">
         <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
         <span>Загрузка пространства...</span>
       </div>
@@ -195,8 +195,8 @@ export default function PublicPlacePage({ user }) {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/10">
           <AlertCircle className="h-7 w-7 text-rose-300" />
         </div>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-emerald-50">Место не найдено</h1>
-        <p className="mt-2 text-sm text-emerald-100/50">{error || 'Проверьте ссылку или QR-код.'}</p>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">Место не найдено</h1>
+        <p className="mt-2 text-sm text-faint/50">{error || 'Проверьте ссылку или QR-код.'}</p>
       </div>
     );
   }
@@ -205,7 +205,7 @@ export default function PublicPlacePage({ user }) {
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <div className="panel overflow-hidden">
         {place.image_url && (
-          <div className="flex items-center justify-center bg-black/25 p-2">
+          <div className="flex items-center justify-center bg-deep/25 p-2">
             <img
               src={resolveImageUrl(place.image_url)}
               alt={place.title}
@@ -221,14 +221,14 @@ export default function PublicPlacePage({ user }) {
                 <Clock className="h-3.5 w-3.5" />
                 {place.open_time} — {place.close_time}
               </span>
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-emerald-50 sm:text-4xl">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
                 {place.title}
               </h1>
             </div>
           </div>
 
           {place.description && (
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-emerald-100/65">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-faint/65">
               {place.description}
             </p>
           )}
@@ -238,14 +238,14 @@ export default function PublicPlacePage({ user }) {
             <div className="panel-soft mt-6 p-5">
               <div className="mb-3 flex items-center gap-2">
                 <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
-                <span className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-50">
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
                   Фильмы и сеансы
                 </span>
               </div>
               <div className="space-y-3">
                 {place.meta.films.map((film, i) => (
-                  <div key={i} className="rounded-xl border border-white/10 bg-black/20 p-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-emerald-50">
+                  <div key={i} className="rounded-xl border border-line/10 bg-deep/20 p-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                       <Ticket className="h-4 w-4 shrink-0 text-[#d9a37a]" />
                       <span>{film.title}</span>
                     </div>
@@ -268,11 +268,11 @@ export default function PublicPlacePage({ user }) {
             <div className="panel-soft mt-6 p-5">
               <div className="mb-2 flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-[#d9a37a]" />
-                <span className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-50">
+                <span className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
                   Правила посещения
                 </span>
               </div>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-emerald-100/70">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-faint/70">
                 {place.meta.rules}
               </p>
             </div>
@@ -280,8 +280,8 @@ export default function PublicPlacePage({ user }) {
 
           {/* Интерактивный модуль бронирования */}
           <div className="divider mt-10 pt-9">
-            <h2 className="text-xl font-bold tracking-tight text-emerald-50">Забронировать время</h2>
-            <p className="mt-1 text-sm text-emerald-100/50">
+            <h2 className="text-xl font-bold tracking-tight text-ink">Забронировать время</h2>
+            <p className="mt-1 text-sm text-faint/50">
               Выберите дату и свободный интервал — подтверждение мгновенное.
             </p>
             {place.allow_multiple_bookings && capacity > 1 && (
@@ -295,10 +295,10 @@ export default function PublicPlacePage({ user }) {
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d9a37a]/15 text-[#e3b58e]">
                   <LogIn className="h-7 w-7" />
                 </div>
-                <div className="mt-4 text-lg font-bold tracking-tight text-emerald-50">
+                <div className="mt-4 text-lg font-bold tracking-tight text-ink">
                   Войдите, чтобы забронировать
                 </div>
-                <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-emerald-100/55">
+                <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-faint/55">
                   Бронирование доступно после входа в аккаунт — так мы сможем связаться с вами и
                   подтвердить визит.
                 </p>
@@ -327,8 +327,8 @@ export default function PublicPlacePage({ user }) {
                   <div className="alert-success mt-6">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
                     <div>
-                      <div className="font-semibold text-emerald-50">Бронирование подтверждено!</div>
-                      <div className="mt-1 text-sm text-emerald-100/75">
+                      <div className="font-semibold text-ink">Бронирование подтверждено!</div>
+                      <div className="mt-1 text-sm text-faint/75">
                         {successBooking.guest_name}, ждём вас{' '}
                         <strong>{successBooking.booking_date}</strong> с{' '}
                         <strong>{successBooking.start_time}</strong> до{' '}
@@ -364,10 +364,10 @@ export default function PublicPlacePage({ user }) {
                   {/* Визуальная карта занятости: клик по свободному интервалу выбирает время */}
                   <div>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-emerald-50/80">
+                      <span className="text-sm font-semibold text-ink/80">
                         Свободное время на {selectedDate}
                       </span>
-                      <div className="flex items-center gap-3 text-xs font-medium text-emerald-100/50">
+                      <div className="flex items-center gap-3 text-xs font-medium text-faint/50">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400/25 ring-1 ring-emerald-300/70" />
                           Свободно
@@ -384,7 +384,7 @@ export default function PublicPlacePage({ user }) {
                     </div>
 
                     {loadingSlots ? (
-                      <div className="text-sm text-emerald-100/40">Обновление расписания...</div>
+                      <div className="text-sm text-faint/40">Обновление расписания...</div>
                     ) : (
                       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                         {timelineSegments.map((seg) => {
@@ -400,14 +400,14 @@ export default function PublicPlacePage({ user }) {
                                   ? 'cursor-not-allowed border-rose-400/15 bg-rose-500/10 text-rose-300/50 line-through'
                                   : selected
                                     ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
-                                    : 'border-emerald-400/25 bg-emerald-400/10 text-emerald-100 hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
+                                    : 'border-emerald-400/25 bg-emerald-400/10 text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
                               }`}
                             >
                               <span>{seg.start}–{seg.end}</span>
                               {capacity > 1 && !seg.isBusy && (
                                 <span
                                   className={`mt-0.5 block text-[10px] font-semibold ${
-                                    selected ? 'text-[#24130a]/70' : 'text-emerald-300/80'
+                                    selected ? 'text-[#24130a]/70' : 'text-faint/60'
                                   }`}
                                 >
                                   свободно: {seg.remaining}
@@ -447,7 +447,7 @@ export default function PublicPlacePage({ user }) {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="label flex items-center gap-1.5">
-                        <User className="h-4 w-4 text-emerald-100/40" />
+                        <User className="h-4 w-4 text-faint/40" />
                         <span>Ваше имя *</span>
                       </label>
                       <input
@@ -462,7 +462,7 @@ export default function PublicPlacePage({ user }) {
 
                     <div>
                       <label className="label flex items-center gap-1.5">
-                        <Phone className="h-4 w-4 text-emerald-100/40" />
+                        <Phone className="h-4 w-4 text-faint/40" />
                         <span>Телефон или @Telegram *</span>
                       </label>
                       <input

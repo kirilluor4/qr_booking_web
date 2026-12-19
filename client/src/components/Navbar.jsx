@@ -12,26 +12,52 @@ import {
   Home,
   Scale,
   MapPin,
+  Sun,
+  Moon,
+  UserRound,
 } from 'lucide-react';
 import { apiRequest } from '../api';
+
+// Переключение светлой/тёмной темы с сохранением выбора
+function useTheme() {
+  const [light, setLight] = useState(() => {
+    try {
+      return localStorage.getItem('theme') === 'light';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', light);
+    try {
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+    } catch {
+      // приватный режим — просто не сохраняем
+    }
+  }, [light]);
+
+  return { light, toggle: () => setLight((v) => !v) };
+}
 
 const navLinkClass = ({ isActive }) =>
   `nav-pill ${
     isActive
       ? 'bronze font-semibold text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
-      : 'text-emerald-100/70 hover:bg-white/[0.06] hover:text-emerald-50'
+      : 'text-faint/70 hover:bg-card/[0.06] hover:text-ink'
   }`;
 
 const mobileLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
     isActive
       ? 'bronze text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
-      : 'text-emerald-100/75 hover:bg-white/[0.06] hover:text-emerald-50'
+      : 'text-faint/75 hover:bg-card/[0.06] hover:text-ink'
   }`;
 
 export default function Navbar({ user, onLogout }) {
   const [supportUnread, setSupportUnread] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { light, toggle } = useTheme();
   const location = useLocation();
 
   // Закрываем меню при переходе на другую страницу
@@ -78,13 +104,13 @@ export default function Navbar({ user, onLogout }) {
   }, [user]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071a14]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-line/10 bg-shell/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold text-emerald-50">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold text-ink">
           <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#24130a] shadow-[0_10px_24px_-10px_rgba(217,163,122,0.7)]">
             <QrCode className="h-5 w-5" />
           </span>
-          <span className="hidden text-lg font-bold tracking-tight sm:inline">
+          <span className="hidden font-display text-base font-bold tracking-tight sm:inline">
             QR<span className="bronze-text">-Space</span>
           </span>
         </Link>
@@ -107,7 +133,7 @@ export default function Navbar({ user, onLogout }) {
                 <span className="hidden sm:inline">Админ-панель</span>
                 <span className="sm:hidden">Админ</span>
                 {supportUnread > 0 && (
-                  <span className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm ring-2 ring-[#071a14]">
+                  <span className="absolute -right-3 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm ring-2 ring-shell">
                     {supportUnread > 99 ? '99+' : supportUnread}
                   </span>
                 )}
@@ -118,10 +144,22 @@ export default function Navbar({ user, onLogout }) {
 
         {user ? (
           <div className="hidden items-center gap-3 md:flex">
-            <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-sm font-medium text-emerald-100/80 lg:flex">
+            <Link
+              to="/profile"
+              className="hidden items-center gap-2 rounded-full border border-line/10 bg-card/[0.05] px-3.5 py-1.5 text-sm font-medium text-faint/80 transition hover:border-[#d9a37a]/40 hover:text-ink lg:flex"
+              title="Открыть профиль"
+            >
               <LayoutDashboard className="h-4 w-4 text-[#d9a37a]" />
-              <span>{user.name}</span>
-            </div>
+              <span className="max-w-[160px] truncate">{user.name}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={light ? 'Включить тёмную тему' : 'Включить светлую тему'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#d9a37a]/40 hover:text-ink"
+            >
+              {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={onLogout}
@@ -132,9 +170,19 @@ export default function Navbar({ user, onLogout }) {
             </button>
           </div>
         ) : (
-          <span className="hidden text-sm font-medium text-emerald-100/50 md:block">
-            Бронирование по QR
-          </span>
+          <div className="hidden items-center gap-3 md:flex">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={light ? 'Включить тёмную тему' : 'Включить светлую тему'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#d9a37a]/40 hover:text-ink"
+            >
+              {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+            <span className="hidden text-sm font-medium text-faint/50 md:block">
+              Бронирование по QR
+            </span>
+          </div>
         )}
 
         {/* Кнопка бургер-меню на мобильных */}
@@ -143,7 +191,7 @@ export default function Navbar({ user, onLogout }) {
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'}
           aria-expanded={mobileOpen}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-emerald-50 transition hover:bg-white/10 md:hidden"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-line/10 bg-card/[0.05] text-ink transition hover:bg-card/10 md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           {supportUnread > 0 && !mobileOpen && (
@@ -158,10 +206,10 @@ export default function Navbar({ user, onLogout }) {
       {mobileOpen && (
         <div className="md:hidden">
           <div
-            className="fixed inset-0 top-16 z-20 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 top-16 z-20 bg-deep/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute inset-x-0 top-16 z-30 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-white/10 bg-[#082019] px-4 pb-6 pt-4 shadow-2xl shadow-black/50">
+          <div className="absolute inset-x-0 top-16 z-30 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line/10 bg-shell px-4 pb-6 pt-4 shadow-2xl shadow-black/50">
             <div className="-mx-1 space-y-1">
               <NavLink to="/" end className={mobileLinkClass}>
                 <Home className="h-4 w-4" />
@@ -190,34 +238,54 @@ export default function Navbar({ user, onLogout }) {
               )}
             </div>
 
-            <div className="mt-4 border-t border-white/10 pt-4">
+            <div className="mt-4 border-t border-line/10 pt-4">
               {user ? (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-3">
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-3 rounded-xl bg-card/[0.05] px-4 py-3 transition hover:bg-card/10"
+                  >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9a37a]/15 text-[#e3b58e]">
-                      <LayoutDashboard className="h-4 w-4" />
+                      <UserRound className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-emerald-50">
+                      <div className="truncate text-sm font-semibold text-ink">
                         {user.name}
                       </div>
-                      <div className="truncate text-xs text-emerald-100/50">{user.email}</div>
+                      <div className="truncate text-xs text-faint/50">{user.email}</div>
                     </div>
+                    <span className="ml-auto text-xs font-semibold text-[#d9a37a]">Профиль</span>
+                  </Link>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={toggle}
+                      className="btn-outline flex-1 !py-3"
+                    >
+                      {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                      <span>{light ? 'Тёмная тема' : 'Светлая тема'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onLogout();
+                      }}
+                      className="btn-outline flex-1 !py-3"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Выйти</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      onLogout();
-                    }}
-                    className="btn-outline w-full !py-3"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Выйти</span>
-                  </button>
                 </div>
               ) : (
-                <p className="px-1 text-sm font-medium text-emerald-100/50">Бронирование по QR</p>
+                <div className="space-y-3">
+                  <p className="px-1 text-sm font-medium text-faint/50">Бронирование по QR</p>
+                  <button type="button" onClick={toggle} className="btn-outline w-full !py-3">
+                    {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                    <span>{light ? 'Тёмная тема' : 'Светлая тема'}</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>

@@ -40,10 +40,10 @@ export default function ResetPasswordPage() {
         <span className="chip-bronze uppercase tracking-[0.18em]">
           Безопасность
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-emerald-50">
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
           Новый пароль
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
+        <p className="mt-2 text-sm leading-relaxed text-faint/55">
           Придумайте новый пароль для входа в аккаунт.
         </p>
 
@@ -57,8 +57,8 @@ export default function ResetPasswordPage() {
             <div className="alert-success">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
               <div>
-                <div className="font-semibold text-emerald-50">Пароль успешно изменён</div>
-                <div className="mt-1 text-emerald-100/75">Теперь можно войти с новым паролем.</div>
+                <div className="font-semibold text-ink">Пароль успешно изменён</div>
+                <div className="mt-1 text-faint/75">Теперь можно войти с новым паролем.</div>
               </div>
             </div>
             <Link
@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
                   Новый пароль
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
+                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint/40" />
                   <input
                     type="password"
                     required
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
                   Повторите пароль
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
+                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint/40" />
                   <input
                     type="password"
                     required

@@ -91,7 +91,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
         <div className="space-y-5 lg:col-span-7">
           <div className="flex flex-col gap-5 sm:flex-row">
             {place.image_url ? (
-              <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl bg-black/25 p-1.5 sm:w-44">
+              <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl bg-deep/25 p-1.5 sm:w-44">
                 <img
                   src={resolveImageUrl(place.image_url)}
                   alt={place.title}
@@ -99,14 +99,14 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                 />
               </div>
             ) : (
-              <div className="flex h-32 w-full items-center justify-center rounded-2xl bg-black/20 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100/30 sm:w-44">
+              <div className="flex h-32 w-full items-center justify-center rounded-2xl bg-deep/20 text-xs font-semibold uppercase tracking-[0.2em] text-faint/30 sm:w-44">
                 Без фото
               </div>
             )}
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xl font-bold tracking-tight text-emerald-50">{place.title}</h3>
+                <h3 className="text-xl font-bold tracking-tight text-ink">{place.title}</h3>
                 {TEMPLATE_LABELS[place.template] && (
                   <span className="chip-bronze">
                     {TEMPLATE_LABELS[place.template]}
@@ -123,12 +123,12 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
               </div>
 
               {place.description && (
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-emerald-100/60">
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-faint/60">
                   {place.description}
                 </p>
               )}
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-emerald-100/55">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-faint/55">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-[#d9a37a]" />
                   {place.open_time} — {place.close_time}
@@ -154,10 +154,10 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                   <Users className="h-4 w-4" />
                 </span>
                 <div>
-                  <div className="text-sm font-semibold text-emerald-50">
+                  <div className="text-sm font-semibold text-ink">
                     Разрешить несколько броней
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-emerald-100/50">
+                  <p className="mt-0.5 text-xs leading-relaxed text-faint/50">
                     Если выключено — на один интервал времени может быть только одна бронь.
                   </p>
                 </div>
@@ -172,7 +172,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                   setSettingsError('');
                 }}
                 className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                  allowMultiple ? 'bronze' : 'bg-white/15'
+                  allowMultiple ? 'bronze' : 'bg-card/15'
                 }`}
               >
                 <span
@@ -228,13 +228,13 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
 
           {/* Список броней */}
           <div className="divider pt-5">
-            <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100/50">
+            <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-faint/50">
               <Calendar className="h-3.5 w-3.5 text-[#d9a37a]" />
               <span>Заявки на бронирование ({allBookings.length})</span>
             </h4>
 
             {allBookings.length === 0 ? (
-              <p className="rounded-2xl bg-white/[0.04] px-4 py-4 text-sm leading-relaxed text-emerald-100/50">
+              <p className="rounded-2xl bg-card/[0.04] px-4 py-4 text-sm leading-relaxed text-faint/50">
                 Пока нет бронирований. Разместите QR-код на месте, чтобы гости могли записаться.
               </p>
             ) : (
@@ -246,8 +246,8 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                       key={b.id}
                       className={`flex flex-col justify-between gap-3 rounded-2xl border px-4 py-3 text-sm sm:flex-row sm:items-center ${
                         isCancelled
-                          ? 'border-white/5 bg-white/[0.02] text-emerald-100/35'
-                          : 'border-white/10 bg-[#0b2a21] text-emerald-50'
+                          ? 'border-line/5 bg-card/[0.02] text-faint/35'
+                          : 'border-line/10 bg-sunken text-ink'
                       }`}
                     >
                       <div className="space-y-1">
@@ -255,17 +255,17 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                           <span className={`font-semibold ${isCancelled ? 'line-through' : ''}`}>
                             {b.guest_name}
                           </span>
-                          <span className="text-xs text-emerald-100/45">({b.guest_contact})</span>
+                          <span className="text-xs text-faint/45">({b.guest_contact})</span>
                           {isCancelled && (
-                            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-100/60">
+                            <span className="rounded-md bg-card/10 px-1.5 py-0.5 text-[11px] font-semibold text-faint/60">
                               Отменена
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-emerald-100/50">
-                          Дата: <strong className="font-semibold text-emerald-100/85">{b.booking_date}</strong> ·
+                        <div className="text-xs text-faint/50">
+                          Дата: <strong className="font-semibold text-faint/85">{b.booking_date}</strong> ·
                           Время:{' '}
-                          <strong className="font-semibold tabular-nums text-emerald-100/85">
+                          <strong className="font-semibold tabular-nums text-faint/85">
                             {b.start_time} – {b.end_time}
                           </strong>
                         </div>
@@ -291,7 +291,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
 
         {/* Блок QR-кода */}
         <div className="panel-soft flex flex-col items-center justify-between p-5 text-center lg:col-span-5">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100/50">
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-faint/50">
             QR-код для гостей
           </div>
 
@@ -300,7 +300,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
           </div>
 
           <div className="w-full space-y-2.5">
-            <div className="truncate rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs font-medium text-emerald-100/65">
+            <div className="truncate rounded-xl border border-line/10 bg-deep/20 px-3 py-2 text-xs font-medium text-faint/65">
               {publicUrl}
             </div>
 

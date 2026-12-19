@@ -341,4 +341,36 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
+// PATCH /api/auth/me — редактирование собственного профиля (имя, квартира, телефон)
+router.patch('/me', requireAuth, async (req, res) => {
+  try {
+    const name = req.body.name !== undefined ? String(req.body.name).trim() : null;
+    const apartment = req.body.apartment !== undefined ? String(req.body.apartment).trim() : null;
+    const phone = req.body.phone !== undefined ? String(req.body.phone).trim() : null;
+
+    if (name !== null && !name) {
+      return res.status(400).json({ error: 'Имя не может быть пустым' });
+    }
+
+    const result = await db.query(
+      `UPDATE users
+       SET name = COALESCE($1, name),
+           apartment = COALESCE($2, apartment),
+           phone = COALESCE($3, phone)
+       WHERE id = $4
+       RETURNING id, name, email, role, email_verified, apartment, phone, created_at`,
+      [name, apartment, phone, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Пользователь не найден' });
+    }
+
+    return res.json({ user: publicUser(result.rows[0]) });
+  } catch (err) {
+    console.error('Update profile error:', err);
+    return res.status(500).json({ error: 'Ошибка при сохранении профиля' });
+  }
+});
+
 module.exports = router;

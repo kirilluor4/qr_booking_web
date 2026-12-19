@@ -13,16 +13,16 @@ export default function RulesPage() {
           <span className="bronze flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#24130a] shadow-[0_16px_34px_-18px_rgba(217,163,122,0.7)]">
             <Scale className="h-7 w-7" />
           </span>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-emerald-50 sm:text-4xl">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
             Правила пользования сайтом
           </h1>
         </div>
       </div>
 
       <div className="panel p-7 sm:p-10">
-        <div className="space-y-9 text-sm leading-relaxed text-emerald-100/70">
+        <div className="space-y-9 text-sm leading-relaxed text-faint/70">
           <section>
-            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-emerald-50">
+            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
               <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#24130a]">
                 1
               </span>
@@ -38,7 +38,7 @@ export default function RulesPage() {
           </section>
 
           <section className="divider pt-8">
-            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-emerald-50">
+            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
               <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#24130a]">
                 2
               </span>
@@ -52,7 +52,7 @@ export default function RulesPage() {
           </section>
 
           <section className="divider pt-8">
-            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-emerald-50">
+            <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-400/25 bg-amber-400/15 text-xs font-bold text-amber-200">
                 3
               </span>

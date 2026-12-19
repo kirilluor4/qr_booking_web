@@ -1,21 +1,56 @@
-/* Глобальные стили: тёмная изумрудно-бронзовая тема, Tailwind и базовый шрифт приложения. */
+/* Глобальные стили: изумрудно-бронзовая тема (тёмная и светлая), Tailwind и базовая типографика. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Тёмная тема (по умолчанию): изумрудный фон, светлый текст, белые оверлеи */
+    --c-ink: 240 249 246;
+    --c-faint: 209 250 229;
+    --c-line: 255 255 255;
+    --c-card: 255 255 255;
+    --c-deep: 0 0 0;
+    --c-shell: 7 26 20;
+    --c-sunken: 4 18 14;
+    color-scheme: dark;
+  }
+
+  /* Светлая тема: та же палитра, но кремово-изумрудная — оверлеи становятся тёмными */
+  .theme-light {
+    --c-ink: 13 42 33;
+    --c-faint: 13 42 33;
+    --c-line: 13 42 33;
+    --c-card: 13 42 33;
+    --c-deep: 13 42 33;
+    --c-shell: 252 250 245;
+    --c-sunken: 240 236 226;
+    color-scheme: light;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    color-scheme: dark;
   }
 
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     background-color: #06140f;
-    color: #f1f5f2;
+    color: rgb(var(--c-ink));
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .theme-light body {
+    background-color: #f5f2ea;
+  }
+
+  /* Заголовки — выразительный display-шрифт */
+  h1,
+  h2 {
+    font-family: Unbounded, Inter, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   ::selection {
@@ -48,6 +83,11 @@
     filter: invert(0.8) sepia(0.4) saturate(2) hue-rotate(-10deg);
     cursor: pointer;
   }
+
+  .theme-light input[type='date']::-webkit-calendar-picker-indicator,
+  .theme-light input[type='time']::-webkit-calendar-picker-indicator {
+    filter: sepia(0.6) saturate(1.6) hue-rotate(-15deg) brightness(0.7);
+  }
 }
 
 @layer components {
@@ -60,7 +100,15 @@
       radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.65), transparent 60%);
   }
 
-  /* Основная тёмная панель */
+  .theme-light .app-bg {
+    background-color: #f5f2ea;
+    background-image:
+      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.14), transparent 60%),
+      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.14), transparent 55%),
+      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.1), transparent 60%);
+  }
+
+  /* Основная панель */
   .panel {
     @apply rounded-[1.75rem] border border-white/10;
     background: linear-gradient(160deg, rgba(16, 56, 45, 0.85) 0%, rgba(9, 36, 29, 0.92) 100%);
@@ -68,9 +116,20 @@
     backdrop-filter: blur(14px);
   }
 
+  .theme-light .panel {
+    border-color: rgba(13, 42, 33, 0.1);
+    background: linear-gradient(160deg, #ffffff 0%, #fbf9f3 100%);
+    box-shadow: 0 24px 50px -30px rgba(13, 42, 33, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
   .panel-soft {
     @apply rounded-2xl border border-white/10;
     background: rgba(255, 255, 255, 0.04);
+  }
+
+  .theme-light .panel-soft {
+    border-color: rgba(13, 42, 33, 0.1);
+    background: rgba(13, 42, 33, 0.04);
   }
 
   /* Фирменная бронзовая заливка */
@@ -80,6 +139,14 @@
 
   .bronze-text {
     background-image: linear-gradient(120deg, #f6dcc4 0%, #d9a37a 45%, #c48a5d 70%, #f0c9a6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* В светлой теме бронзовый текст затемняем для контраста */
+  .theme-light .bronze-text {
+    background-image: linear-gradient(120deg, #a05f32 0%, #8a4f28 45%, #7c4a26 70%, #a05f32 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -113,6 +180,17 @@
     border-color: rgba(217, 163, 122, 0.45);
   }
 
+  .theme-light .btn-outline {
+    border-color: rgba(13, 42, 33, 0.18);
+    background: rgba(255, 255, 255, 0.65);
+    color: rgb(var(--c-ink));
+  }
+
+  .theme-light .btn-outline:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: rgba(185, 123, 80, 0.55);
+  }
+
   .btn-dark {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition;
     background: rgba(4, 22, 17, 0.85);
@@ -142,6 +220,20 @@
     background: rgba(255, 255, 255, 0.07);
   }
 
+  .theme-light .field {
+    border-color: rgba(13, 42, 33, 0.15);
+    background: #ffffff;
+    color: rgb(var(--c-ink));
+  }
+
+  .theme-light .field::placeholder {
+    color: rgba(13, 42, 33, 0.35);
+  }
+
+  .theme-light .field:focus {
+    background: #ffffff;
+  }
+
   .label {
     @apply mb-2 block text-sm font-semibold text-emerald-50/80;
   }
@@ -156,9 +248,21 @@
     background: rgba(217, 163, 122, 0.12);
   }
 
+  .theme-light .chip-bronze {
+    border-color: rgba(185, 123, 80, 0.4);
+    background: rgba(217, 163, 122, 0.18);
+    color: #7c4a26;
+  }
+
   .chip-success {
     @apply chip border border-emerald-400/25 text-emerald-200;
     background: rgba(16, 185, 129, 0.14);
+  }
+
+  .theme-light .chip-success {
+    border-color: rgba(4, 120, 87, 0.3);
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
   }
 
   .chip-danger {
@@ -166,14 +270,32 @@
     background: rgba(244, 63, 94, 0.14);
   }
 
+  .theme-light .chip-danger {
+    border-color: rgba(190, 18, 60, 0.3);
+    background: rgba(244, 63, 94, 0.1);
+    color: #be123c;
+  }
+
   .chip-warn {
     @apply chip border border-amber-400/25 text-amber-200;
     background: rgba(245, 158, 11, 0.14);
   }
 
+  .theme-light .chip-warn {
+    border-color: rgba(180, 83, 9, 0.3);
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+  }
+
   .chip-muted {
     @apply chip border border-white/10 text-emerald-100/70;
     background: rgba(255, 255, 255, 0.05);
+  }
+
+  .theme-light .chip-muted {
+    border-color: rgba(13, 42, 33, 0.15);
+    background: rgba(13, 42, 33, 0.05);
+    color: rgba(13, 42, 33, 0.7);
   }
 
   .muted {
@@ -184,9 +306,23 @@
     @apply font-semibold text-[#e3b58e] transition hover:text-[#f6dcc4];
   }
 
+  .theme-light .link-copper {
+    color: #a05f32;
+  }
+
+  .theme-light .link-copper:hover {
+    color: #7c4a26;
+  }
+
   .alert-error {
     @apply flex items-start gap-2.5 rounded-2xl border border-rose-400/25 px-4 py-3 text-sm font-medium text-rose-200;
     background: rgba(244, 63, 94, 0.12);
+  }
+
+  .theme-light .alert-error {
+    border-color: rgba(190, 18, 60, 0.25);
+    background: rgba(244, 63, 94, 0.08);
+    color: #9f1239;
   }
 
   .alert-success {
@@ -194,16 +330,62 @@
     background: rgba(16, 185, 129, 0.12);
   }
 
+  .theme-light .alert-success {
+    border-color: rgba(4, 120, 87, 0.25);
+    background: rgba(16, 185, 129, 0.09);
+    color: #065f46;
+  }
+
   .alert-warn {
     @apply flex items-start gap-3 rounded-2xl border border-amber-400/25 p-5 text-sm text-amber-100;
     background: rgba(245, 158, 11, 0.12);
+  }
+
+  .theme-light .alert-warn {
+    border-color: rgba(180, 83, 9, 0.25);
+    background: rgba(245, 158, 11, 0.1);
+    color: #92400e;
   }
 
   .divider {
     @apply border-t border-white/10;
   }
 
+  .theme-light .divider {
+    border-color: rgba(13, 42, 33, 0.12);
+  }
+
   .nav-pill {
     @apply rounded-full px-4 py-2 text-sm font-medium transition;
+  }
+
+  /* Статусные текстовые цвета в светлой теме темнее для контраста */
+  .theme-light .text-rose-200,
+  .theme-light .text-rose-300 {
+    color: #be123c;
+  }
+
+  .theme-light .text-emerald-200,
+  .theme-light .text-emerald-300 {
+    color: #047857;
+  }
+
+  .theme-light .text-amber-50 {
+    color: #78350f;
+  }
+
+  .theme-light .text-amber-100,
+  .theme-light .text-amber-100\/75,
+  .theme-light .text-amber-100\/85 {
+    color: #92400e;
+  }
+
+  /* Бронзовый hover-текст в светлой теме */
+  .theme-light .hover\:text-\[\#f6dcc4\]:hover {
+    color: #7c4a26;
+  }
+
+  .theme-light .hover\:text-\[\#f0c9a6\]:hover {
+    color: #7c4a26;
   }
 }

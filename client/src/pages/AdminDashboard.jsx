@@ -137,20 +137,20 @@ export default function AdminDashboard() {
         </button>
 
         <div className="panel overflow-hidden !rounded-[1.75rem]">
-          <div className="border-b border-white/10 bg-white/[0.03] px-6 py-5">
-            <h2 className="text-lg font-bold tracking-tight text-emerald-50">
+          <div className="border-b border-line/10 bg-card/[0.03] px-6 py-5">
+            <h2 className="text-lg font-bold tracking-tight text-ink">
               Чат с {activeChat.name}
             </h2>
           </div>
 
-          <div className="max-h-[50vh] space-y-4 overflow-y-auto bg-black/20 p-6">
+          <div className="max-h-[50vh] space-y-4 overflow-y-auto bg-deep/20 p-6">
             {chatLoading ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm font-medium text-emerald-100/55">
+              <div className="flex items-center justify-center gap-2 py-10 text-sm font-medium text-faint/55">
                 <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
                 <span>Загрузка переписки...</span>
               </div>
             ) : chatMessages.length === 0 ? (
-              <p className="text-center text-sm text-emerald-100/40">Сообщений пока нет</p>
+              <p className="text-center text-sm text-faint/40">Сообщений пока нет</p>
             ) : (
               chatMessages.map((m) => (
                 <div
@@ -161,13 +161,13 @@ export default function AdminDashboard() {
                     className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-lg shadow-black/20 ${
                       m.sender_role === 'admin'
                         ? 'bronze rounded-br-md text-[#24130a]'
-                        : 'rounded-bl-md border border-white/10 bg-[#0b2a21] text-emerald-50'
+                        : 'rounded-bl-md border border-line/10 bg-sunken text-ink'
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.message}</p>
                     <p
                       className={`mt-1.5 text-[11px] ${
-                        m.sender_role === 'admin' ? 'text-[#24130a]/60' : 'text-emerald-100/40'
+                        m.sender_role === 'admin' ? 'text-[#24130a]/60' : 'text-faint/40'
                       }`}
                     >
                       {new Date(m.created_at).toLocaleString('ru-RU')}
@@ -178,7 +178,7 @@ export default function AdminDashboard() {
             )}
           </div>
 
-          <form onSubmit={sendReply} className="flex gap-2 border-t border-white/10 bg-[#04120e]/80 p-4">
+          <form onSubmit={sendReply} className="flex gap-2 border-t border-line/10 bg-sunken/80 p-4">
             <input
               type="text"
               value={chatText}
@@ -212,16 +212,16 @@ export default function AdminDashboard() {
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
             Модерация
           </span>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-emerald-50">
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
             Админ-панель
           </h1>
-          <p className="mt-1 text-sm text-emerald-100/55">
+          <p className="mt-1 text-sm text-faint/55">
             Управление пользователями, местами и поддержкой
           </p>
         </div>
       </div>
 
-      <div className="mb-8 inline-grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 text-sm font-semibold">
+      <div className="mb-8 inline-grid grid-cols-3 gap-1 rounded-2xl border border-line/10 bg-card/[0.04] p-1.5 text-sm font-semibold">
         {[
           { key: 'users', label: 'Пользователи', badge: 0 },
           { key: 'places', label: 'Места', badge: 0 },
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
             className={`relative rounded-xl px-5 py-2.5 transition ${
               tab === t.key
                 ? 'bronze text-[#24130a] shadow-md shadow-black/30'
-                : 'text-emerald-100/55 hover:bg-white/5 hover:text-emerald-50'
+                : 'text-faint/55 hover:bg-card/5 hover:text-ink'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -252,14 +252,14 @@ export default function AdminDashboard() {
       {error && <div className="alert-error mb-6">{error}</div>}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-20 text-sm font-medium text-emerald-100/55">
+        <div className="flex items-center justify-center gap-2 py-20 text-sm font-medium text-faint/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
           <span>Загрузка...</span>
         </div>
       ) : tab === 'users' ? (
         <div className="panel overflow-x-auto !rounded-[1.75rem]">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-[0.16em] text-emerald-100/45">
+            <thead className="border-b border-line/10 bg-card/[0.03] text-xs uppercase tracking-[0.16em] text-faint/45">
               <tr>
                 <th className="px-5 py-4 font-semibold">Пользователь</th>
                 <th className="px-5 py-4 font-semibold">Роль</th>
@@ -274,15 +274,15 @@ export default function AdminDashboard() {
                 const expanded = expandedUserId === u.id;
                 return (
                   <Fragment key={u.id}>
-                    <tr className="border-b border-white/5 transition-colors last:border-0 hover:bg-white/[0.03]">
+                    <tr className="border-b border-line/5 transition-colors last:border-0 hover:bg-card/[0.03]">
                       <td className="px-5 py-4">
                         <button
                           type="button"
                           onClick={() => setExpandedUserId(expanded ? null : u.id)}
                           className="text-left"
                         >
-                          <div className="font-semibold text-emerald-50">{u.name}</div>
-                          <div className="mt-0.5 text-xs text-emerald-100/45">{u.email}</div>
+                          <div className="font-semibold text-ink">{u.name}</div>
+                          <div className="mt-0.5 text-xs text-faint/45">{u.email}</div>
                         </button>
                       </td>
                       <td className="px-5 py-4">
@@ -303,7 +303,7 @@ export default function AdminDashboard() {
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-xs font-medium text-emerald-100/45">
+                      <td className="px-5 py-4 text-xs font-medium text-faint/45">
                         {formatDateTime(u.created_at)}
                       </td>
                       <td className="px-5 py-4">
@@ -324,7 +324,7 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => setExpandedUserId(expanded ? null : u.id)}
-                            className="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-emerald-50 transition hover:bg-white/15"
+                            className="rounded-lg bg-card/10 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-card/15"
                           >
                             {expanded ? 'Свернуть' : 'Подробнее'}
                           </button>
@@ -356,54 +356,54 @@ export default function AdminDashboard() {
                     </tr>
 
                     {expanded && (
-                      <tr className="border-b border-white/5 bg-black/25">
+                      <tr className="border-b border-line/5 bg-deep/25">
                         <td colSpan={6} className="px-5 py-5">
                           <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">ID</div>
-                              <div className="mt-1 break-all font-medium text-emerald-50">{u.id}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">ID</div>
+                              <div className="mt-1 break-all font-medium text-ink">{u.id}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Email</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.email}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Email</div>
+                              <div className="mt-1 font-medium text-ink">{u.email}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Роль</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.role}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Роль</div>
+                              <div className="mt-1 font-medium text-ink">{u.role}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Блок / квартира</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.apartment || '—'}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Блок / квартира</div>
+                              <div className="mt-1 font-medium text-ink">{u.apartment || '—'}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Телефон</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.phone || '—'}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Телефон</div>
+                              <div className="mt-1 font-medium text-ink">{u.phone || '—'}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Зарегистрирован</div>
-                              <div className="mt-1 font-medium text-emerald-50">{formatDateTime(u.created_at)}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Зарегистрирован</div>
+                              <div className="mt-1 font-medium text-ink">{formatDateTime(u.created_at)}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Последний вход</div>
-                              <div className="mt-1 font-medium text-emerald-50">{formatDateTime(u.last_login_at)}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Последний вход</div>
+                              <div className="mt-1 font-medium text-ink">{formatDateTime(u.last_login_at)}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Почта</div>
-                              <div className="mt-1 font-medium text-emerald-50">
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Почта</div>
+                              <div className="mt-1 font-medium text-ink">
                                 {u.email_verified ? 'Подтверждена' : 'Не подтверждена'}
                               </div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Создано мест</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.places_count ?? 0}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Создано мест</div>
+                              <div className="mt-1 font-medium text-ink">{u.places_count ?? 0}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Бронирований</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.bookings_count ?? 0}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Бронирований</div>
+                              <div className="mt-1 font-medium text-ink">{u.bookings_count ?? 0}</div>
                             </div>
                             <div>
-                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/40">Обращений в поддержку</div>
-                              <div className="mt-1 font-medium text-emerald-50">{u.support_count ?? 0}</div>
+                              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-faint/40">Обращений в поддержку</div>
+                              <div className="mt-1 font-medium text-ink">{u.support_count ?? 0}</div>
                             </div>
                           </div>
                         </td>
@@ -418,7 +418,7 @@ export default function AdminDashboard() {
       ) : tab === 'places' ? (
         <div className="space-y-3">
           {places.length === 0 ? (
-            <p className="rounded-[1.75rem] border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-sm text-emerald-100/50">
+            <p className="rounded-[1.75rem] border border-dashed border-line/15 bg-card/[0.03] p-12 text-center text-sm text-faint/50">
               Мест пока нет
             </p>
           ) : (
@@ -428,8 +428,8 @@ export default function AdminDashboard() {
                 className="panel-soft flex flex-col justify-between gap-4 p-5 transition-shadow hover:border-[#d9a37a]/30 sm:flex-row sm:items-center"
               >
                 <div>
-                  <div className="font-bold tracking-tight text-emerald-50">{p.title}</div>
-                  <div className="mt-1 text-xs font-medium text-emerald-100/50">
+                  <div className="font-bold tracking-tight text-ink">{p.title}</div>
+                  <div className="mt-1 text-xs font-medium text-faint/50">
                     Владелец: {p.owner_name} ({p.owner_email})
                   </div>
                 </div>
@@ -448,7 +448,7 @@ export default function AdminDashboard() {
       ) : (
         <div className="space-y-3">
           {dialogs.length === 0 ? (
-            <p className="rounded-[1.75rem] border border-dashed border-white/15 bg-white/[0.03] p-12 text-center text-sm text-emerald-100/50">
+            <p className="rounded-[1.75rem] border border-dashed border-line/15 bg-card/[0.03] p-12 text-center text-sm text-faint/50">
               Обращений в поддержку пока нет
             </p>
           ) : (
@@ -466,16 +466,16 @@ export default function AdminDashboard() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
                       <MessageCircle className="h-4 w-4" />
                     </span>
-                    <span className="font-bold tracking-tight text-emerald-50">{d.user_name}</span>
+                    <span className="font-bold tracking-tight text-ink">{d.user_name}</span>
                     {d.unread > 0 && (
                       <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
                         {d.unread}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1.5 truncate pl-11 text-sm text-emerald-100/55">{d.last_message}</p>
+                  <p className="mt-1.5 truncate pl-11 text-sm text-faint/55">{d.last_message}</p>
                 </div>
-                <span className="shrink-0 text-xs font-medium text-emerald-100/35">
+                <span className="shrink-0 text-xs font-medium text-faint/35">
                   {new Date(d.last_message_at).toLocaleString('ru-RU')}
                 </span>
               </button>

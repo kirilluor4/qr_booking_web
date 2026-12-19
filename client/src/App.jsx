@@ -13,6 +13,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import PublicPlacePage from './pages/PublicPlacePage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
+import ProfilePage from './pages/ProfilePage';
 import EmailVerificationBanner from './components/EmailVerificationBanner';
 
 function OwnerArea({ user, setUser }) {
@@ -63,7 +64,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="app-bg relative flex min-h-screen flex-col text-emerald-50">
+      <div className="app-bg relative flex min-h-screen flex-col text-ink">
         {/* Мягкие фоновые свечения для глубины */}
         <div
           aria-hidden="true"
@@ -79,7 +80,7 @@ export default function App() {
 
         <main className="flex-1">
           {checkingAuth ? (
-            <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-emerald-100/60">
+            <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-faint/60">
               <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
               <span>Проверка сессии...</span>
             </div>
@@ -92,6 +93,16 @@ export default function App() {
               <Route path="/place/:id" element={<PublicPlacePage user={user} />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route
+                path="/profile"
+                element={
+                  user ? (
+                    <ProfilePage user={user} onUserUpdated={(u) => setUser(u)} />
+                  ) : (
+                    <AuthView onAuthSuccess={(loggedUser) => setUser(loggedUser)} />
+                  )
+                }
+              />
             </Routes>
           )}
         </main>

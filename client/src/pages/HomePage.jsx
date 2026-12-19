@@ -54,11 +54,11 @@ export default function HomePage() {
             Платформа QR-Space
           </span>
 
-          <h1 className="mx-auto mt-6 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-emerald-50 sm:text-5xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-extrabold leading-[1.15] tracking-tight text-ink sm:text-4xl">
             Найдите место для{' '}
             <span className="bronze-text">бронирования</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-emerald-100/55 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-faint/55 sm:text-lg">
             Поиск по местам, добавленным владельцами на платформу QR-Space. Бронируйте за пару
             кликов — как в отеле у моря.
           </p>
@@ -73,7 +73,7 @@ export default function HomePage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Поиск по названию или описанию..."
-          className="w-full rounded-2xl border border-white/10 bg-[#0b2a21]/95 py-4 pl-12 pr-5 text-sm font-medium text-emerald-50 shadow-2xl shadow-black/40 outline-none transition placeholder:text-emerald-100/35 focus:border-[#d9a37a]/60 focus:ring-4 focus:ring-[#d9a37a]/10 sm:pl-14"
+          className="w-full rounded-2xl border border-line/10 bg-sunken/95 py-4 pl-12 pr-5 text-sm font-medium text-ink shadow-2xl shadow-black/40 outline-none transition placeholder:text-faint/35 focus:border-[#d9a37a]/60 focus:ring-4 focus:ring-[#d9a37a]/10 sm:pl-14"
         />
       </div>
 
@@ -87,22 +87,22 @@ export default function HomePage() {
       <div className="mt-14">
         {!loading && places.length > 0 && (
           <div className="mb-6 flex items-baseline justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-emerald-50">Доступные места</h2>
-            <span className="text-sm font-medium text-emerald-100/50">
+            <h2 className="text-xl font-bold tracking-tight text-ink">Доступные места</h2>
+            <span className="text-sm font-medium text-faint/50">
               Найдено: <strong className="font-semibold text-[#e3b58e]">{places.length}</strong>
             </span>
           </div>
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-sm font-medium text-emerald-100/55">
+          <div className="flex items-center justify-center gap-2 py-20 text-sm font-medium text-faint/55">
             <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
             <span>Загружаем места...</span>
           </div>
         ) : places.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.03] p-14 text-center">
-            <p className="text-base font-semibold text-emerald-50">Ничего не найдено</p>
-            <p className="mt-1.5 text-sm text-emerald-100/50">Попробуйте изменить запрос.</p>
+          <div className="rounded-3xl border border-dashed border-line/15 bg-card/[0.03] p-14 text-center">
+            <p className="text-base font-semibold text-ink">Ничего не найдено</p>
+            <p className="mt-1.5 text-sm text-faint/50">Попробуйте изменить запрос.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -113,7 +113,7 @@ export default function HomePage() {
                 className="group panel overflow-hidden !rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:border-[#d9a37a]/40 hover:shadow-[0_28px_60px_-28px_rgba(217,163,122,0.35)]"
               >
                 {place.image_url ? (
-                  <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-black/25 p-2">
+                  <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-deep/25 p-2">
                     <img
                       src={resolveImageUrl(place.image_url)}
                       alt={place.title}
@@ -121,13 +121,13 @@ export default function HomePage() {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-48 w-full items-center justify-center bg-black/20 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100/30">
+                  <div className="flex h-48 w-full items-center justify-center bg-deep/20 text-xs font-semibold uppercase tracking-[0.2em] text-faint/30">
                     Без фото
                   </div>
                 )}
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold tracking-tight text-emerald-50 transition-colors group-hover:text-[#f0c9a6]">
+                    <h3 className="text-lg font-bold tracking-tight text-ink transition-colors group-hover:text-[#f0c9a6]">
                       {place.title}
                     </h3>
                     {TEMPLATE_LABELS[place.template] && (
@@ -135,11 +135,11 @@ export default function HomePage() {
                     )}
                   </div>
                   {place.description && (
-                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-emerald-100/55">
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-faint/55">
                       {place.description}
                     </p>
                   )}
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs font-medium text-emerald-100/60">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/10 pt-4 text-xs font-medium text-faint/60">
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-[#d9a37a]" />
                       {place.open_time} — {place.close_time}

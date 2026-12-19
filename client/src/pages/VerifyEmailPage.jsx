@@ -42,7 +42,7 @@ export default function VerifyEmailPage() {
         {state === 'loading' && (
           <>
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#d9a37a]" />
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
               Подтверждаем почту...
             </h1>
           </>
@@ -53,10 +53,10 @@ export default function VerifyEmailPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-300">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
               Почта подтверждена
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
+            <p className="mt-2 text-sm leading-relaxed text-faint/55">
               Теперь вам доступно бронирование мест.
             </p>
           </>
@@ -67,10 +67,10 @@ export default function VerifyEmailPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/10 text-rose-300">
               <AlertCircle className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-emerald-50">
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
               Не удалось подтвердить почту
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-emerald-100/55">
+            <p className="mt-2 text-sm leading-relaxed text-faint/55">
               {message || 'Ссылка недействительна или истекла.'}
             </p>
           </>

@@ -25,7 +25,8 @@ function sanitizeMeta(template, rawMeta) {
   }
 
   if (template === 'cinema') {
-    // films: [{ title, times: ['10:00', ...] }]
+    // Афиша: один фильм в день, сеансы, озвучка и субтитры.
+    // films: [{ title, times: ['10:00', ...], voice, subtitles }]
     const films = Array.isArray(parsed.films)
       ? parsed.films
           .map((f) => ({
@@ -36,6 +37,11 @@ function sanitizeMeta(template, rawMeta) {
                   .filter((t) => /^\d{2}:\d{2}$/.test(t))
                   .slice(0, 20)
               : [],
+            voice: String(f?.voice || '').trim().slice(0, 80),
+            subtitles: String(f?.subtitles || '').trim().slice(0, 80),
+            date: /^\d{4}-\d{2}-\d{2}$/.test(String(f?.date || ''))
+              ? String(f.date)
+              : undefined,
           }))
           .filter((f) => f.title)
           .slice(0, 30)
@@ -123,7 +129,7 @@ router.get('/my', requireAuth, async (req, res) => {
     const placeIds = places.map((p) => p.id);
     const bookingsRes = await db.query(
       `SELECT id, place_id, guest_name, guest_contact, booking_date::text AS booking_date,
-              start_time, end_time, status, created_at
+              start_time, end_time, status, guests_count, created_at
        FROM bookings
        WHERE place_id = ANY($1::uuid[])
        ORDER BY booking_date ASC, start_time ASC`,

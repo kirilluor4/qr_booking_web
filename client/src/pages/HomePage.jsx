@@ -113,11 +113,11 @@ export default function HomePage() {
                 className="group panel overflow-hidden !rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:border-[#d9a37a]/40 hover:shadow-[0_28px_60px_-28px_rgba(217,163,122,0.35)]"
               >
                 {place.image_url ? (
-                  <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-deep/25 p-2">
+                  <div className="w-full overflow-hidden bg-deep/25">
                     <img
                       src={resolveImageUrl(place.image_url)}
                       alt={place.title}
-                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      className="block w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                 ) : (

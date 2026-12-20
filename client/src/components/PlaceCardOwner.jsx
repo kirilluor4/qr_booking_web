@@ -91,11 +91,11 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
         <div className="space-y-5 lg:col-span-7">
           <div className="flex flex-col gap-5 sm:flex-row">
             {place.image_url ? (
-              <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl bg-deep/25 p-1.5 sm:w-44">
+              <div className="w-full overflow-hidden rounded-2xl bg-deep/25 sm:w-44">
                 <img
                   src={resolveImageUrl(place.image_url)}
                   alt={place.title}
-                  className="h-full w-full object-contain"
+                  className="block w-full object-contain"
                 />
               </div>
             ) : (
@@ -268,6 +268,14 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                           <strong className="font-semibold tabular-nums text-faint/85">
                             {b.start_time} – {b.end_time}
                           </strong>
+                          {b.guests_count > 1 && (
+                            <>
+                              {' · '}Гостей:{' '}
+                              <strong className="font-semibold text-faint/85">
+                                {b.guests_count}
+                              </strong>
+                            </>
+                          )}
                         </div>
                       </div>
 

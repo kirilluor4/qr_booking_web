@@ -26,7 +26,9 @@ async function runMigrations() {
     )`,
     `CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, created_at)`,
     // Подтверждение почты, восстановление пароля и последний вход
-    `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE`,
+    // По умолчанию почта НЕ подтверждена; подтверждённые старые аккаунты сохраняются
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE`,
+    `ALTER TABLE users ALTER COLUMN email_verified SET DEFAULT FALSE`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_hash TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expires TIMESTAMPTZ`,
@@ -44,6 +46,11 @@ async function runMigrations() {
     // Шаблоны мест: standard, cinema, kids_room, aquapark + произвольные данные шаблона
     `ALTER TABLE places ADD COLUMN IF NOT EXISTS template VARCHAR(30) NOT NULL DEFAULT 'standard'`,
     `ALTER TABLE places ADD COLUMN IF NOT EXISTS meta JSONB NOT NULL DEFAULT '{}'::jsonb`,
+    // Заявка на сеанс кино: количество гостей (для шаблона cinema)
+    `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guests_count INT NOT NULL DEFAULT 1`,
+    // Сеанс кино может иметь start_time == end_time (отметка визита на момент)
+    `ALTER TABLE bookings DROP CONSTRAINT IF EXISTS chk_booking_time_order`,
+    `ALTER TABLE bookings ADD CONSTRAINT chk_booking_time_order CHECK (start_time <= end_time)`,
   ];
   for (const sql of migrations) {
     try {

@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'owner', 'admin')),
   is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
-  email_verified BOOLEAN NOT NULL DEFAULT TRUE,
+  email_verified BOOLEAN NOT NULL DEFAULT FALSE,
   last_login_at TIMESTAMPTZ,
   reset_token_hash TEXT,
   reset_token_expires TIMESTAMPTZ,
@@ -51,8 +51,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   start_time VARCHAR(5) NOT NULL, -- HH:MM
   end_time VARCHAR(5) NOT NULL, -- HH:MM
   status VARCHAR(20) NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
+  guests_count INT NOT NULL DEFAULT 1, -- количество гостей (для сеансов кино)
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT chk_booking_time_order CHECK (start_time < end_time)
+  CONSTRAINT chk_booking_time_order CHECK (start_time <= end_time)
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookings_place_date ON bookings(place_id, booking_date);

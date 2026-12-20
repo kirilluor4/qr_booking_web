@@ -136,6 +136,20 @@ export default function PublicPlacePage({ user }) {
     return overlappingCount < capacity;
   }, [startTime, endTime, bookedSlots, capacity]);
 
+  // Афиша кино: один фильм в день, сеансы, озвучка и субтитры
+  const isCinema = place?.template === 'cinema';
+  const cinemaFilms = isCinema && Array.isArray(place.meta?.films) ? place.meta.films : [];
+  const [selectedTime, setSelectedTime] = useState('');
+  const [guestsCount, setGuestsCount] = useState(1);
+
+  // При смене даты сбрасываем выбранный сеанс
+  useEffect(() => {
+    setSelectedTime('');
+  }, [selectedDate]);
+
+  // На сеанс ограничений по количеству мест нет
+  const isCinemaValid = Boolean(selectedTime);
+
   // Клик по свободному интервалу выбирает его как бронь (один интервал)
   function handleSegmentClick(seg) {
     if (seg.isBusy) return;
@@ -149,8 +163,13 @@ export default function PublicPlacePage({ user }) {
     setError('');
     setSuccessBooking(null);
 
-    if (!isRangeValidAndFree) {
-      setError('Выбранный интервал некорректен или уже занят.');
+    const valid = isCinema ? isCinemaValid : isRangeValidAndFree;
+    if (!valid) {
+      setError(
+        isCinema
+          ? 'Выберите сеанс из афиши.'
+          : 'Выбранный интервал некорректен или уже занят.'
+      );
       return;
     }
 
@@ -158,14 +177,26 @@ export default function PublicPlacePage({ user }) {
     try {
       const data = await apiRequest('/bookings', {
         method: 'POST',
-        body: JSON.stringify({
-          place_id: place.id,
-          guest_name: guestName,
-          guest_contact: guestContact,
-          booking_date: selectedDate,
-          start_time: startTime,
-          end_time: endTime,
-        }),
+        body: JSON.stringify(
+          isCinema
+            ? {
+                place_id: place.id,
+                guest_name: guestName,
+                guest_contact: guestContact,
+                booking_date: selectedDate,
+                start_time: selectedTime,
+                end_time: selectedTime,
+                guests_count: guestsCount,
+              }
+            : {
+                place_id: place.id,
+                guest_name: guestName,
+                guest_contact: guestContact,
+                booking_date: selectedDate,
+                start_time: startTime,
+                end_time: endTime,
+              }
+        ),
       });
       setSuccessBooking(data.booking);
       setBookedSlots((prev) => [...prev, data.booking]);
@@ -173,6 +204,7 @@ export default function PublicPlacePage({ user }) {
       setEndTime('');
       setGuestName('');
       setGuestContact('');
+      setSelectedTime('');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -205,11 +237,11 @@ export default function PublicPlacePage({ user }) {
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <div className="panel overflow-hidden">
         {place.image_url && (
-          <div className="flex items-center justify-center bg-deep/25 p-2">
+          <div className="w-full bg-deep/25">
             <img
               src={resolveImageUrl(place.image_url)}
               alt={place.title}
-              className="max-h-96 w-full object-contain"
+              className="block w-full object-contain"
             />
           </div>
         )}
@@ -233,34 +265,48 @@ export default function PublicPlacePage({ user }) {
             </p>
           )}
 
-          {/* Данные шаблона: кино — фильмы и сеансы; детская комната/аквапарк — правила */}
-          {place.template === 'cinema' && Array.isArray(place.meta?.films) && place.meta.films.length > 0 && (
+          {/* Афиша кино: один фильм в день, сеансы, озвучка и субтитры */}
+          {isCinema && cinemaFilms.length > 0 && (
             <div className="panel-soft mt-6 p-5">
               <div className="mb-3 flex items-center gap-2">
                 <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
                 <span className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
-                  Фильмы и сеансы
+                  Афиша
                 </span>
               </div>
-              <div className="space-y-3">
-                {place.meta.films.map((film, i) => (
-                  <div key={i} className="rounded-xl border border-line/10 bg-deep/20 p-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <Ticket className="h-4 w-4 shrink-0 text-[#d9a37a]" />
-                      <span>{film.title}</span>
-                    </div>
-                    {Array.isArray(film.times) && film.times.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
-                        {film.times.map((t, j) => (
-                          <span key={j} className="chip-bronze !px-2.5 !py-0.5 tabular-nums">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+              {cinemaFilms.map((film, i) => (
+                <div key={i} className="rounded-xl border border-line/10 bg-deep/20 p-4">
+                  <div className="flex items-center gap-2 text-base font-semibold text-ink">
+                    <Ticket className="h-4 w-4 shrink-0 text-[#d9a37a]" />
+                    <span>{film.title}</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
+                    {film.voice && (
+                      <span className="chip-bronze !px-2.5 !py-0.5">
+                        Озвучка: {film.voice}
+                      </span>
+                    )}
+                    {film.subtitles && (
+                      <span className="chip-bronze !px-2.5 !py-0.5">
+                        Субтитры: {film.subtitles}
+                      </span>
                     )}
                   </div>
-                ))}
-              </div>
+                  {Array.isArray(film.times) && film.times.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5 pl-6">
+                      {film.times.map((t, j) => (
+                        <span key={j} className="chip-bronze !px-2.5 !py-0.5 tabular-nums">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <p className="mt-3 pl-1 text-xs leading-relaxed text-faint/45">
+                На сеанс ограничений по количеству мест нет — отметьте, что придёте, и укажите
+                количество гостей ниже.
+              </p>
             </div>
           )}
 
@@ -280,9 +326,13 @@ export default function PublicPlacePage({ user }) {
 
           {/* Интерактивный модуль бронирования */}
           <div className="divider mt-10 pt-9">
-            <h2 className="text-xl font-bold tracking-tight text-ink">Забронировать время</h2>
+            <h2 className="text-xl font-bold tracking-tight text-ink">
+              {isCinema ? 'Отметить визит' : 'Забронировать время'}
+            </h2>
             <p className="mt-1 text-sm text-faint/50">
-              Выберите дату и свободный интервал — подтверждение мгновенное.
+              {isCinema
+                ? 'Посмотрите афишу, выберите дату и сеанс и отметьте, что придёте.'
+                : 'Выберите дату и свободный интервал — подтверждение мгновенное.'}
             </p>
             {place.allow_multiple_bookings && capacity > 1 && (
               <span className="chip-success mt-3">
@@ -327,12 +377,23 @@ export default function PublicPlacePage({ user }) {
                   <div className="alert-success mt-6">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
                     <div>
-                      <div className="font-semibold text-ink">Бронирование подтверждено!</div>
+                      <div className="font-semibold text-ink">
+                        {isCinema ? 'Отметка о посещении принята!' : 'Бронирование подтверждено!'}
+                      </div>
                       <div className="mt-1 text-sm text-faint/75">
                         {successBooking.guest_name}, ждём вас{' '}
-                        <strong>{successBooking.booking_date}</strong> с{' '}
-                        <strong>{successBooking.start_time}</strong> до{' '}
-                        <strong>{successBooking.end_time}</strong>.
+                        <strong>{successBooking.booking_date}</strong>{' '}
+                        {isCinema ? (
+                          <>
+                            на сеанс в <strong>{successBooking.start_time}</strong>, гостей:{' '}
+                            <strong>{successBooking.guests_count || 1}</strong>.
+                          </>
+                        ) : (
+                          <>
+                            с <strong>{successBooking.start_time}</strong> до{' '}
+                            <strong>{successBooking.end_time}</strong>.
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -361,6 +422,59 @@ export default function PublicPlacePage({ user }) {
                     />
                   </div>
 
+                  {/* Кино: выбор сеанса из афиши и количество гостей */}
+                  {isCinema ? (
+                    <>
+                      <div>
+                        <span className="label flex items-center gap-1.5">
+                          <Ticket className="h-4 w-4 text-[#d9a37a]" />
+                          <span>Сеанс на {selectedDate}</span>
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {cinemaFilms.flatMap((film) =>
+                            (film.times || []).map((t) => (
+                              <button
+                                key={`${film.title}-${t}`}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedTime(t);
+                                  setError('');
+                                }}
+                                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold tabular-nums transition ${
+                                  selectedTime === t
+                                    ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
+                                    : 'border-line/15 bg-card/[0.05] text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:text-[#f6dcc4]'
+                                }`}
+                              >
+                                {t}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                        {cinemaFilms.every((f) => !Array.isArray(f.times) || f.times.length === 0) && (
+                          <p className="mt-2 text-xs text-faint/45">
+                            На выбранную дату сеансы не запланированы.
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="label flex items-center gap-1.5">
+                          <User className="h-4 w-4 text-faint/40" />
+                          <span>Количество гостей</span>
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={guestsCount}
+                          onChange={(e) => setGuestsCount(e.target.value)}
+                          className="field !w-32"
+                        />
+                      </div>
+                    </>
+                  ) : (
+                  <>
                   {/* Визуальная карта занятости: клик по свободному интервалу выбирает время */}
                   <div>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -442,6 +556,8 @@ export default function PublicPlacePage({ user }) {
                       </button>
                     </div>
                   )}
+                  </>
+                  )}
 
                   {/* Контакты гостя */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -478,11 +594,11 @@ export default function PublicPlacePage({ user }) {
 
                   <button
                     type="submit"
-                    disabled={submitting || !isRangeValidAndFree}
+                    disabled={submitting || (isCinema ? !isCinemaValid : !isRangeValidAndFree)}
                     className="btn-bronze w-full !py-3.5"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <span>Забронировать</span>
+                    <span>{isCinema ? 'Я приду' : 'Забронировать'}</span>
                   </button>
                 </form>
               </>

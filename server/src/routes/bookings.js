@@ -16,6 +16,7 @@ router.post('/', requireAuth, async (req, res) => {
       booking_date,
       start_time,
       end_time,
+      guests_count,
     } = req.body;
 
     const userRes = await db.query(
@@ -58,7 +59,7 @@ router.post('/', requireAuth, async (req, res) => {
     }
 
     const placeRes = await db.query(
-      `SELECT id, open_time, close_time, allow_multiple_bookings, max_bookings_per_slot
+      `SELECT id, open_time, close_time, allow_multiple_bookings, max_bookings_per_slot, template, meta
        FROM places WHERE id = $1`,
       [place_id]
     );
@@ -74,6 +75,28 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({
         error: `Бронирование доступно только в часы работы места: с ${place.open_time} до ${place.close_time}`,
       });
+    }
+
+    // Кино: афиша на день — один фильм с сеансами; на сеанс ограничений по местам нет
+    if (place.template === 'cinema') {
+      const films = Array.isArray(place.meta?.films) ? place.meta.films : [];
+      const film = films.find((f) => Array.isArray(f.times) && f.times.includes(start_time));
+      if (!film) {
+        return res.status(400).json({
+          error: 'Выберите сеанс из афиши — на эту дату фильм не запланирован',
+        });
+      }
+      const count = Math.min(20, Math.max(1, parseInt(guests_count, 10) || 1));
+      // Сеанс бронируется на момент начала (start_time == end_time)
+      const insertRes = await db.query(
+        `INSERT INTO bookings (place_id, user_id, guest_name, guest_contact, booking_date,
+                               start_time, end_time, status, guests_count)
+         VALUES ($1, $2, $3, $4, $5, $6, $6, 'confirmed', $7)
+         RETURNING id, place_id, user_id, guest_name, guest_contact, booking_date::text AS booking_date,
+                   start_time, end_time, status, guests_count, created_at`,
+        [place_id, account.id, finalGuestName, finalGuestContact, booking_date, start_time, count]
+      );
+      return res.status(201).json({ booking: insertRes.rows[0] });
     }
 
     // Проверка пересечений с активными бронями на эту дату

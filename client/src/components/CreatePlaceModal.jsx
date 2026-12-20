@@ -14,7 +14,6 @@ import {
   Blocks,
   Waves,
   Plus,
-  Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../api';
 
@@ -59,8 +58,8 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
 
-  // Данные шаблонов
-  const [films, setFilms] = useState([{ title: '', times: [''] }]);
+  // Данные шаблонов: кино — один фильм в день, озвучка, субтитры
+  const [films, setFilms] = useState([{ title: '', times: [''], voice: '', subtitles: '' }]);
   const [rules, setRules] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -87,14 +86,6 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
     );
   }
 
-  function addFilm() {
-    setFilms((prev) => [...prev, { title: '', times: [''] }]);
-  }
-
-  function removeFilm(index) {
-    setFilms((prev) => prev.filter((_, i) => i !== index));
-  }
-
   function buildMeta() {
     if (template === 'cinema') {
       return {
@@ -102,6 +93,8 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
           .map((f) => ({
             title: f.title.trim(),
             times: f.times.map((t) => t.trim()).filter(Boolean),
+            voice: f.voice.trim(),
+            subtitles: f.subtitles.trim(),
           }))
           .filter((f) => f.title),
       };
@@ -116,9 +109,9 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
     if (!title.trim()) return 'Укажите название места';
     if (template === 'cinema') {
       const valid = films.filter((f) => f.title.trim());
-      if (valid.length === 0) return 'Добавьте хотя бы один фильм';
+      if (valid.length === 0) return 'Добавьте название фильма';
       if (valid.some((f) => f.times.every((t) => !t.trim()))) {
-        return 'Укажите время сеанса для каждого фильма';
+        return 'Укажите время хотя бы одного сеанса';
       }
     }
     if ((template === 'kids_room' || template === 'aquapark') && !rules.trim()) {
@@ -253,13 +246,17 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 />
               </div>
 
-              {/* Шаблон: кино — фильмы и сеансы */}
+              {/* Шаблон: кино — афиша, один фильм в день, озвучка, субтитры, сеансы */}
               {template === 'cinema' && (
                 <div className="panel-soft p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
-                    <span className="text-sm font-semibold text-ink">Фильмы и сеансы</span>
+                    <span className="text-sm font-semibold text-ink">Афиша кино</span>
                   </div>
+                  <p className="mb-3 text-xs leading-relaxed text-faint/45">
+                    Один фильм в день. Укажите озвучку, субтитры и время сеансов — гости смогут
+                    отметить визит.
+                  </p>
                   <div className="space-y-4">
                     {films.map((film, fi) => (
                       <div key={fi} className="rounded-xl border border-line/10 bg-deep/20 p-3">
@@ -271,15 +268,22 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                             placeholder="Название фильма"
                             className="field flex-1 !py-2"
                           />
-                          {films.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => removeFilm(fi)}
-                              className="rounded-lg p-2 text-faint/40 transition hover:bg-rose-500/15 hover:text-rose-200"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                        </div>
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            value={film.voice}
+                            onChange={(e) => updateFilm(fi, { voice: e.target.value })}
+                            placeholder="Озвучка (напр.: русская дублированная)"
+                            className="field !py-2 !text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={film.subtitles}
+                            onChange={(e) => updateFilm(fi, { subtitles: e.target.value })}
+                            placeholder="Субтитры (напр.: русские)"
+                            className="field !py-2 !text-xs"
+                          />
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           {film.times.map((t, ti) => (
@@ -317,14 +321,6 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                       </div>
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={addFilm}
-                    className="btn-outline mt-3 w-full !py-2 !text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Добавить фильм
-                  </button>
                 </div>
               )}
 

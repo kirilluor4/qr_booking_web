@@ -173,7 +173,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
       <div className="panel max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 sm:p-8">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C766]">
               {step === 'template' ? 'Новое пространство' : 'Детали места'}
             </span>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
@@ -199,9 +199,9 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                   setTemplate(t.key);
                   setStep('form');
                 }}
-                className="panel-soft flex w-full items-center gap-4 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#d9a37a]/40 hover:bg-[#d9a37a]/5"
+                className="panel-soft flex w-full items-center gap-4 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#E8C766]/40 hover:bg-[#E8C766]/5"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
                   <t.icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
@@ -257,7 +257,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               {template === 'cinema' && (
                 <div className="panel-soft p-4">
                   <div className="mb-3 flex items-center gap-2">
-                    <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
+                    <Clapperboard className="h-4 w-4 text-[#E8C766]" />
                     <span className="text-sm font-semibold text-ink">Фильмы и сеансы</span>
                   </div>
                   <div className="space-y-4">
@@ -308,7 +308,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                             onClick={() =>
                               updateFilm(fi, { times: [...film.times, ''] })
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-line/10 px-2 py-1.5 text-xs font-semibold text-faint/70 transition hover:border-[#d9a37a]/50 hover:text-[#f0c9a6]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-line/10 px-2 py-1.5 text-xs font-semibold text-faint/70 transition hover:border-[#E8C766]/50 hover:text-[#F2DA96]"
                           >
                             <Plus className="h-3 w-3" />
                             Сеанс
@@ -332,7 +332,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               {template === 'kids_room' && (
                 <div className="panel-soft p-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <Blocks className="h-4 w-4 text-[#d9a37a]" />
+                    <Blocks className="h-4 w-4 text-[#E8C766]" />
                     <span className="text-sm font-semibold text-ink">Правила посещения</span>
                   </div>
                   <textarea
@@ -349,7 +349,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               {template === 'aquapark' && (
                 <div className="panel-soft p-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <Waves className="h-4 w-4 text-[#d9a37a]" />
+                    <Waves className="h-4 w-4 text-[#E8C766]" />
                     <span className="text-sm font-semibold text-ink">
                       Время работы и правила посещения
                     </span>
@@ -372,7 +372,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                 <label className="label">
                   Фотография места
                 </label>
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line/15 bg-card/[0.03] p-5 text-center transition hover:border-[#d9a37a]/50 hover:bg-[#d9a37a]/5">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line/15 bg-card/[0.03] p-5 text-center transition hover:border-[#E8C766]/50 hover:bg-[#E8C766]/5">
                   {previewUrl ? (
                     <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-deep/25 p-1.5">
                       <img
@@ -383,7 +383,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                     </div>
                   ) : (
                     <>
-                      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
+                      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
                         <Upload className="h-5 w-5" />
                       </div>
                       <span className="text-sm font-semibold text-ink">
@@ -450,7 +450,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
               <div className="panel-soft p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
                       <Users className="h-4 w-4" />
                     </span>
                     <div>

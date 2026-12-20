@@ -1,4 +1,4 @@
-﻿// Публичная страница места: фото, график работы и бронирование кликом по свободному интервалу.
+// Публичная страница места: фото, график работы и бронирование кликом по свободному интервалу.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
@@ -183,7 +183,7 @@ export default function PublicPlacePage({ user }) {
   if (loadingPlace) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm font-medium text-faint/55">
-        <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
+        <Loader2 className="h-5 w-5 animate-spin text-[#E8C766]" />
         <span>Загрузка пространства...</span>
       </div>
     );
@@ -237,7 +237,7 @@ export default function PublicPlacePage({ user }) {
           {place.template === 'cinema' && Array.isArray(place.meta?.films) && place.meta.films.length > 0 && (
             <div className="panel-soft mt-6 p-5">
               <div className="mb-3 flex items-center gap-2">
-                <Clapperboard className="h-4 w-4 text-[#d9a37a]" />
+                <Clapperboard className="h-4 w-4 text-[#E8C766]" />
                 <span className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
                   Фильмы и сеансы
                 </span>
@@ -246,7 +246,7 @@ export default function PublicPlacePage({ user }) {
                 {place.meta.films.map((film, i) => (
                   <div key={i} className="rounded-xl border border-line/10 bg-deep/20 p-3">
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <Ticket className="h-4 w-4 shrink-0 text-[#d9a37a]" />
+                      <Ticket className="h-4 w-4 shrink-0 text-[#E8C766]" />
                       <span>{film.title}</span>
                     </div>
                     {Array.isArray(film.times) && film.times.length > 0 && (
@@ -267,7 +267,7 @@ export default function PublicPlacePage({ user }) {
           {(place.template === 'kids_room' || place.template === 'aquapark') && place.meta?.rules && (
             <div className="panel-soft mt-6 p-5">
               <div className="mb-2 flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-[#d9a37a]" />
+                <BookOpen className="h-4 w-4 text-[#E8C766]" />
                 <span className="text-sm font-bold uppercase tracking-[0.16em] text-ink">
                   Правила посещения
                 </span>
@@ -292,7 +292,7 @@ export default function PublicPlacePage({ user }) {
 
             {!user ? (
               <div className="panel-soft mt-6 p-8 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d9a37a]/15 text-[#e3b58e]">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8C766]/15 text-[#F0D585]">
                   <LogIn className="h-7 w-7" />
                 </div>
                 <div className="mt-4 text-lg font-bold tracking-tight text-ink">
@@ -325,7 +325,7 @@ export default function PublicPlacePage({ user }) {
               <>
                 {successBooking && (
                   <div className="alert-success mt-6">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#AFC0DC]" />
                     <div>
                       <div className="font-semibold text-ink">Бронирование подтверждено!</div>
                       <div className="mt-1 text-sm text-faint/75">
@@ -348,7 +348,7 @@ export default function PublicPlacePage({ user }) {
                 <form onSubmit={handleBook} className="mt-7 space-y-7">
                   <div>
                     <label className="label flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-[#d9a37a]" />
+                      <Calendar className="h-4 w-4 text-[#E8C766]" />
                       <span>Дата визита</span>
                     </label>
                     <input
@@ -369,7 +369,7 @@ export default function PublicPlacePage({ user }) {
                       </span>
                       <div className="flex items-center gap-3 text-xs font-medium text-faint/50">
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400/25 ring-1 ring-emerald-300/70" />
+                          <span className="h-2.5 w-2.5 rounded-sm bg-[#E8C766]/25 ring-1 ring-[#E8C766]/70" />
                           Свободно
                         </span>
                         <span className="inline-flex items-center gap-1.5">
@@ -399,15 +399,15 @@ export default function PublicPlacePage({ user }) {
                                 seg.isBusy
                                   ? 'cursor-not-allowed border-rose-400/15 bg-rose-500/10 text-rose-300/50 line-through'
                                   : selected
-                                    ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
-                                    : 'border-emerald-400/25 bg-emerald-400/10 text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
+                                    ? 'bronze border-transparent text-[#182B49] shadow-[0_14px_28px_-14px_rgba(232,199,102,0.75)]'
+                                    : 'border-[#E8C766]/25 bg-[#E8C766]/10 text-faint hover:-translate-y-0.5 hover:border-[#E8C766]/60 hover:bg-[#E8C766]/15 hover:text-[#F7E9B0]'
                               }`}
                             >
                               <span>{seg.start}–{seg.end}</span>
                               {capacity > 1 && !seg.isBusy && (
                                 <span
                                   className={`mt-0.5 block text-[10px] font-semibold ${
-                                    selected ? 'text-[#24130a]/70' : 'text-faint/60'
+                                    selected ? 'text-[#182B49]/70' : 'text-faint/60'
                                   }`}
                                 >
                                   свободно: {seg.remaining}
@@ -422,7 +422,7 @@ export default function PublicPlacePage({ user }) {
 
                   {/* Выбранный интервал */}
                   {startTime && endTime && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#d9a37a]/35 bg-[#d9a37a]/10 px-5 py-4 text-sm text-[#f3d3b3]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E8C766]/35 bg-[#E8C766]/10 px-5 py-4 text-sm text-[#F5E6A8]">
                       <span>
                         Выбрано время:{' '}
                         <strong className="font-bold tabular-nums">
@@ -436,7 +436,7 @@ export default function PublicPlacePage({ user }) {
                           setStartTime('');
                           setEndTime('');
                         }}
-                        className="font-semibold underline decoration-[#d9a37a]/40 underline-offset-2 transition hover:decoration-[#d9a37a]"
+                        className="font-semibold underline decoration-[#E8C766]/40 underline-offset-2 transition hover:decoration-[#E8C766]"
                       >
                         Сбросить
                       </button>

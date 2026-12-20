@@ -47,7 +47,7 @@ export default function EmailVerificationBanner({ user }) {
             {devUrl && (
               <a
                 href={devUrl}
-                className="link-copper mt-1 inline-flex items-center gap-1 text-xs underline decoration-[#d9a37a]/40 underline-offset-2"
+                className="link-copper mt-1 inline-flex items-center gap-1 text-xs underline decoration-[#E8C766]/40 underline-offset-2"
               >
                 Подтвердить почту по ссылке
                 <ExternalLink className="h-3 w-3" />

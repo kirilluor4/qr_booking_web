@@ -1,4 +1,4 @@
-﻿// Админ-панель: блокировка аккаунтов, удаление чужих мест и чат поддержки с пользователями.
+// Админ-панель: блокировка аккаунтов, удаление чужих мест и чат поддержки с пользователями.
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import {
   ShieldAlert,
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
           <div className="max-h-[50vh] space-y-4 overflow-y-auto bg-deep/20 p-6">
             {chatLoading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-sm font-medium text-faint/55">
-                <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
+                <Loader2 className="h-5 w-5 animate-spin text-[#E8C766]" />
                 <span>Загрузка переписки...</span>
               </div>
             ) : chatMessages.length === 0 ? (
@@ -160,14 +160,14 @@ export default function AdminDashboard() {
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-lg shadow-black/20 ${
                       m.sender_role === 'admin'
-                        ? 'bronze rounded-br-md text-[#24130a]'
+                        ? 'bronze rounded-br-md text-[#182B49]'
                         : 'rounded-bl-md border border-line/10 bg-sunken text-ink'
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.message}</p>
                     <p
                       className={`mt-1.5 text-[11px] ${
-                        m.sender_role === 'admin' ? 'text-[#24130a]/60' : 'text-faint/40'
+                        m.sender_role === 'admin' ? 'text-[#182B49]/60' : 'text-faint/40'
                       }`}
                     >
                       {new Date(m.created_at).toLocaleString('ru-RU')}
@@ -205,11 +205,11 @@ export default function AdminDashboard() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
       <div className="mb-8 flex items-center gap-4">
-        <span className="bronze flex h-14 w-14 items-center justify-center rounded-2xl text-[#24130a] shadow-[0_16px_34px_-18px_rgba(217,163,122,0.7)]">
+        <span className="bronze flex h-14 w-14 items-center justify-center rounded-2xl text-[#182B49] shadow-[0_16px_34px_-18px_rgba(232,199,102,0.7)]">
           <ShieldAlert className="h-6 w-6" />
         </span>
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C766]">
             Модерация
           </span>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
@@ -233,7 +233,7 @@ export default function AdminDashboard() {
             onClick={() => setTab(t.key)}
             className={`relative rounded-xl px-5 py-2.5 transition ${
               tab === t.key
-                ? 'bronze text-[#24130a] shadow-md shadow-black/30'
+                ? 'bronze text-[#182B49] shadow-md shadow-black/30'
                 : 'text-faint/55 hover:bg-card/5 hover:text-ink'
             }`}
           >
@@ -253,7 +253,7 @@ export default function AdminDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-20 text-sm font-medium text-faint/55">
-          <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#E8C766]" />
           <span>Загрузка...</span>
         </div>
       ) : tab === 'users' ? (
@@ -293,7 +293,7 @@ export default function AdminDashboard() {
                       <td className="px-5 py-4">
                         {u.email_verified ? (
                           <span className="chip-success">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E8C766]" />
                             Подтверждена
                           </span>
                         ) : (
@@ -314,7 +314,7 @@ export default function AdminDashboard() {
                           </span>
                         ) : (
                           <span className="chip-success">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E8C766]" />
                             Активен
                           </span>
                         )}
@@ -334,7 +334,7 @@ export default function AdminDashboard() {
                               onClick={() => toggleBlock(u)}
                               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                                 u.is_blocked
-                                  ? 'bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                                  ? 'bg-[#E8C766]/15 text-[#C7D3E8] hover:bg-[#E8C766]/25'
                                   : 'bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
                               }`}
                             >
@@ -425,7 +425,7 @@ export default function AdminDashboard() {
             places.map((p) => (
               <div
                 key={p.id}
-                className="panel-soft flex flex-col justify-between gap-4 p-5 transition-shadow hover:border-[#d9a37a]/30 sm:flex-row sm:items-center"
+                className="panel-soft flex flex-col justify-between gap-4 p-5 transition-shadow hover:border-[#E8C766]/30 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="font-bold tracking-tight text-ink">{p.title}</div>
@@ -457,13 +457,13 @@ export default function AdminDashboard() {
                 key={d.user_id}
                 type="button"
                 onClick={() => openChat(d)}
-                className={`panel-soft flex w-full items-center justify-between gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#d9a37a]/40 ${
-                  d.unread > 0 ? '!border-[#d9a37a]/45 bg-[#d9a37a]/[0.07]' : ''
+                className={`panel-soft flex w-full items-center justify-between gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#E8C766]/40 ${
+                  d.unread > 0 ? '!border-[#E8C766]/45 bg-[#E8C766]/[0.07]' : ''
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
                       <MessageCircle className="h-4 w-4" />
                     </span>
                     <span className="font-bold tracking-tight text-ink">{d.user_name}</span>

@@ -41,7 +41,7 @@ export default function VerifyEmailPage() {
       <div className="panel p-8 text-center">
         {state === 'loading' && (
           <>
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#d9a37a]" />
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#E8C766]" />
             <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
               Подтверждаем почту...
             </h1>
@@ -50,7 +50,7 @@ export default function VerifyEmailPage() {
 
         {state === 'success' && (
           <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-300">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E8C766]/25 bg-[#E8C766]/10 text-[#AFC0DC]">
               <CheckCircle2 className="h-7 w-7" />
             </div>
             <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">

@@ -1,11 +1,11 @@
-/* Глобальные стили: изумрудно-бронзовая тема (тёмная и светлая), Tailwind и базовая типографика. */
+/* Глобальные стили: тёмно-синяя тема с золотыми акцентами (#182B49 / #FFFFFF / gold), Tailwind и базовая типографика. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Тёмная тема (по умолчанию): изумрудный фон, светлый текст, белые оверлеи */
+    /* Тёмная тема (по умолчанию): тёмно-синий фон, светлый текст, белые оверлеи */
     --c-ink: 240 249 246;
     --c-faint: 209 250 229;
     --c-line: 255 255 255;
@@ -16,7 +16,7 @@
     color-scheme: dark;
   }
 
-  /* Светлая тема: та же палитра, но кремово-изумрудная — оверлеи становятся тёмными */
+  /* Светлая тема: белый фон, тёмно-синий текст */
   .theme-light {
     --c-ink: 13 42 33;
     --c-faint: 13 42 33;
@@ -37,13 +37,13 @@
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    background-color: #06140f;
+    background-color: #101F38;
     color: rgb(var(--c-ink));
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   .theme-light body {
-    background-color: #f5f2ea;
+    background-color: #FFFFFF;
   }
 
   /* Заголовки — выразительный display-шрифт */
@@ -91,35 +91,35 @@
 }
 
 @layer components {
-  /* Тёмный изумрудный фон с мягкими световыми пятнами */
+  /* Тёмно-синий фон с мягкими световыми пятнами */
   .app-bg {
-    background-color: #06140f;
+    background-color: #101F38;
     background-image:
-      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.5), transparent 60%),
-      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.18), transparent 55%),
-      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.65), transparent 60%);
+      radial-gradient(900px 520px at 15% -10%, rgba(36, 64, 118, 0.5), transparent 60%),
+      radial-gradient(800px 480px at 95% 0%, rgba(232, 199, 102, 0.18), transparent 55%),
+      radial-gradient(700px 520px at 50% 110%, rgba(24, 43, 73, 0.65), transparent 60%);
   }
 
   .theme-light .app-bg {
-    background-color: #f5f2ea;
+    background-color: #FFFFFF;
     background-image:
-      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.14), transparent 60%),
-      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.14), transparent 55%),
-      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.1), transparent 60%);
+      radial-gradient(900px 520px at 15% -10%, rgba(36, 64, 118, 0.14), transparent 60%),
+      radial-gradient(800px 480px at 95% 0%, rgba(232, 199, 102, 0.14), transparent 55%),
+      radial-gradient(700px 520px at 50% 110%, rgba(24, 43, 73, 0.1), transparent 60%);
   }
 
   /* Основная панель */
   .panel {
     @apply rounded-[1.75rem] border border-white/10;
-    background: linear-gradient(160deg, rgba(16, 56, 45, 0.85) 0%, rgba(9, 36, 29, 0.92) 100%);
+    background: linear-gradient(160deg, rgba(26, 45, 84, 0.85) 0%, rgba(16, 29, 56, 0.92) 100%);
     box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(14px);
   }
 
   .theme-light .panel {
-    border-color: rgba(13, 42, 33, 0.1);
-    background: linear-gradient(160deg, #ffffff 0%, #fbf9f3 100%);
-    box-shadow: 0 24px 50px -30px rgba(13, 42, 33, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border-color: rgba(24, 43, 73, 0.1);
+    background: linear-gradient(160deg, #ffffff 0%, #FFFFFF 100%);
+    box-shadow: 0 24px 50px -30px rgba(24, 43, 73, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .panel-soft {
@@ -128,25 +128,25 @@
   }
 
   .theme-light .panel-soft {
-    border-color: rgba(13, 42, 33, 0.1);
-    background: rgba(13, 42, 33, 0.04);
+    border-color: rgba(24, 43, 73, 0.1);
+    background: rgba(24, 43, 73, 0.04);
   }
 
-  /* Фирменная бронзовая заливка */
+  /* Фирменная золотая заливка */
   .bronze {
-    background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 28%, #b97b50 55%, #e2b28b 82%, #c68e63 100%);
+    background-image: linear-gradient(135deg, #F5E6A8 0%, #E8C766 28%, #C9A227 55%, #F0D585 82%, #D4AF37 100%);
   }
 
   .bronze-text {
-    background-image: linear-gradient(120deg, #f6dcc4 0%, #d9a37a 45%, #c48a5d 70%, #f0c9a6 100%);
+    background-image: linear-gradient(120deg, #F7E9B0 0%, #E8C766 45%, #C9A227 70%, #F2DA96 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* В светлой теме бронзовый текст затемняем для контраста */
+  /* В светлой теме золотой текст затемняем для контраста */
   .theme-light .bronze-text {
-    background-image: linear-gradient(120deg, #a05f32 0%, #8a4f28 45%, #7c4a26 70%, #a05f32 100%);
+    background-image: linear-gradient(120deg, #8A6D1F 0%, #A98A1F 45%, #C9A227 70%, #8A6D1F 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -154,9 +154,9 @@
 
   .btn-bronze {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition;
-    color: #24130a;
-    background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 30%, #b97b50 58%, #e2b28b 84%, #c68e63 100%);
-    box-shadow: 0 14px 30px -14px rgba(217, 163, 122, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    color: #182B49;
+    background-image: linear-gradient(135deg, #F5E6A8 0%, #E8C766 30%, #C9A227 58%, #F0D585 84%, #D4AF37 100%);
+    box-shadow: 0 14px 30px -14px rgba(232, 199, 102, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   }
 
   .btn-bronze:hover:not(:disabled) {
@@ -171,7 +171,7 @@
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-emerald-50 transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition;
     background: rgba(255, 255, 255, 0.04);
   }
 
@@ -181,7 +181,7 @@
   }
 
   .theme-light .btn-outline {
-    border-color: rgba(13, 42, 33, 0.18);
+    border-color: rgba(24, 43, 73, 0.18);
     background: rgba(255, 255, 255, 0.65);
     color: rgb(var(--c-ink));
   }
@@ -193,15 +193,15 @@
 
   .btn-dark {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition;
-    background: rgba(4, 22, 17, 0.85);
+    background: rgba(13, 24, 48, 0.85);
     border: 1px solid rgba(217, 163, 122, 0.35);
-    color: #f3d3b3;
+    color: #F5E6A8;
     box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.9);
   }
 
   .btn-dark:hover:not(:disabled) {
     border-color: rgba(217, 163, 122, 0.7);
-    background: rgba(8, 34, 26, 0.95);
+    background: rgba(24, 43, 73, 0.95);
   }
 
   .btn-dark:disabled {
@@ -210,7 +210,7 @@
 
   /* Поля ввода */
   .field {
-    @apply w-full rounded-xl border border-white/10 px-4 py-3 text-sm text-emerald-50 outline-none transition placeholder:text-emerald-100/35;
+    @apply w-full rounded-xl border border-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35;
     background: rgba(255, 255, 255, 0.05);
   }
 
@@ -221,13 +221,13 @@
   }
 
   .theme-light .field {
-    border-color: rgba(13, 42, 33, 0.15);
+    border-color: rgba(24, 43, 73, 0.15);
     background: #ffffff;
     color: rgb(var(--c-ink));
   }
 
   .theme-light .field::placeholder {
-    color: rgba(13, 42, 33, 0.35);
+    color: rgba(24, 43, 73, 0.35);
   }
 
   .theme-light .field:focus {
@@ -235,7 +235,7 @@
   }
 
   .label {
-    @apply mb-2 block text-sm font-semibold text-emerald-50/80;
+    @apply mb-2 block text-sm font-semibold text-white/80;
   }
 
   /* Мелкие метки и бейджи */
@@ -244,25 +244,25 @@
   }
 
   .chip-bronze {
-    @apply chip border border-[#d9a37a]/30 text-[#f0c9a6];
+    @apply chip border border-[#E8C766]/30 text-[#F2DA96];
     background: rgba(217, 163, 122, 0.12);
   }
 
   .theme-light .chip-bronze {
     border-color: rgba(185, 123, 80, 0.4);
     background: rgba(217, 163, 122, 0.18);
-    color: #7c4a26;
+    color: #8A6D1F;
   }
 
   .chip-success {
-    @apply chip border border-emerald-400/25 text-emerald-200;
-    background: rgba(16, 185, 129, 0.14);
+    @apply chip border border-[#E8C766]/25 text-[#C7D3E8];
+    background: rgba(36, 64, 118, 0.28);
   }
 
   .theme-light .chip-success {
-    border-color: rgba(4, 120, 87, 0.3);
-    background: rgba(16, 185, 129, 0.12);
-    color: #047857;
+    border-color: rgba(24, 43, 73, 0.3);
+    background: rgba(24, 43, 73, 0.1);
+    color: #182B49;
   }
 
   .chip-danger {
@@ -288,30 +288,30 @@
   }
 
   .chip-muted {
-    @apply chip border border-white/10 text-emerald-100/70;
+    @apply chip border border-white/10 text-[#C7D3E8]/70;
     background: rgba(255, 255, 255, 0.05);
   }
 
   .theme-light .chip-muted {
-    border-color: rgba(13, 42, 33, 0.15);
-    background: rgba(13, 42, 33, 0.05);
-    color: rgba(13, 42, 33, 0.7);
+    border-color: rgba(24, 43, 73, 0.15);
+    background: rgba(24, 43, 73, 0.05);
+    color: rgba(24, 43, 73, 0.7);
   }
 
   .muted {
-    @apply text-emerald-100/55;
+    @apply text-[#C7D3E8]/55;
   }
 
   .link-copper {
-    @apply font-semibold text-[#e3b58e] transition hover:text-[#f6dcc4];
+    @apply font-semibold text-[#F0D585] transition hover:text-[#F7E9B0];
   }
 
   .theme-light .link-copper {
-    color: #a05f32;
+    color: #153,121,26;
   }
 
   .theme-light .link-copper:hover {
-    color: #7c4a26;
+    color: #8A6D1F;
   }
 
   .alert-error {
@@ -326,14 +326,14 @@
   }
 
   .alert-success {
-    @apply flex items-start gap-3 rounded-2xl border border-emerald-400/25 p-5 text-sm text-emerald-100;
-    background: rgba(16, 185, 129, 0.12);
+    @apply flex items-start gap-3 rounded-2xl border border-[#E8C766]/25 p-5 text-sm text-[#D8E1F0];
+    background: rgba(36, 64, 118, 0.28);
   }
 
   .theme-light .alert-success {
-    border-color: rgba(4, 120, 87, 0.25);
-    background: rgba(16, 185, 129, 0.09);
-    color: #065f46;
+    border-color: rgba(24, 43, 73, 0.25);
+    background: rgba(24, 43, 73, 0.08);
+    color: #182B49;
   }
 
   .alert-warn {
@@ -352,7 +352,7 @@
   }
 
   .theme-light .divider {
-    border-color: rgba(13, 42, 33, 0.12);
+    border-color: rgba(24, 43, 73, 0.12);
   }
 
   .nav-pill {
@@ -365,9 +365,10 @@
     color: #be123c;
   }
 
-  .theme-light .text-emerald-200,
-  .theme-light .text-emerald-300 {
-    color: #047857;
+  .theme-light .text-\[\#C7D3E8\],
+  .theme-light .text-\[\#AFC0DC\],
+  .theme-light .text-\[\#D8E1F0\] {
+    color: #244076;
   }
 
   .theme-light .text-amber-50 {
@@ -380,12 +381,12 @@
     color: #92400e;
   }
 
-  /* Бронзовый hover-текст в светлой теме */
-  .theme-light .hover\:text-\[\#f6dcc4\]:hover {
-    color: #7c4a26;
+  /* Золотой hover-текст в светлой теме */
+  .theme-light .hover\:text-\[\#F7E9B0\]:hover {
+    color: #8A6D1F;
   }
 
-  .theme-light .hover\:text-\[\#f0c9a6\]:hover {
-    color: #7c4a26;
+  .theme-light .hover\:text-\[\#F2DA96\]:hover {
+    color: #8A6D1F;
   }
 }

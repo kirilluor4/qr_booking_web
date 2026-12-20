@@ -1,4 +1,4 @@
-﻿// Страница правил использования сайта и ограничения ответственности.
+// Страница правил использования сайта и ограничения ответственности.
 import React from 'react';
 import { Scale, ShieldAlert } from 'lucide-react';
 
@@ -6,11 +6,11 @@ export default function RulesPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
       <div className="mb-8">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C766]">
           Документы
         </span>
         <div className="mt-3 flex items-center gap-4">
-          <span className="bronze flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#24130a] shadow-[0_16px_34px_-18px_rgba(217,163,122,0.7)]">
+          <span className="bronze flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#182B49] shadow-[0_16px_34px_-18px_rgba(232,199,102,0.7)]">
             <Scale className="h-7 w-7" />
           </span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
@@ -23,12 +23,12 @@ export default function RulesPage() {
         <div className="space-y-9 text-sm leading-relaxed text-faint/70">
           <section>
             <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
-              <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#24130a]">
+              <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#182B49]">
                 1
               </span>
               Общие правила
             </h2>
-            <ul className="list-disc space-y-2 pl-5 marker:text-[#d9a37a]">
+            <ul className="list-disc space-y-2 pl-5 marker:text-[#E8C766]">
               <li>Указывайте достоверные данные при регистрации и бронировании.</li>
               <li>Бронируйте время только в том объеме, в котором нуждаетесь на самом деле.</li>
               <li>Отменяйте бронь заранее, если планы изменились, — это освободит время для других.</li>
@@ -39,12 +39,12 @@ export default function RulesPage() {
 
           <section className="divider pt-8">
             <h2 className="mb-3 flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
-              <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#24130a]">
+              <span className="bronze flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#182B49]">
                 2
               </span>
               Правила для владельцев мест
             </h2>
-            <ul className="list-disc space-y-2 pl-5 marker:text-[#d9a37a]">
+            <ul className="list-disc space-y-2 pl-5 marker:text-[#E8C766]">
               <li>Описывайте место честно: реальная вместимость, оборудование, условия.</li>
               <li>Своевременно подтверняйте и отменяйте заявки на бронирование.</li>
               <li>Фотографии должны отражать действительный вид места.</li>

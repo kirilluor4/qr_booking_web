@@ -1,4 +1,4 @@
-﻿// Кабинет «Мои места»: список мест владельца, создание мест, управление бронями.
+// Кабинет «Мои места»: список мест владельца, создание мест, управление бронями.
 import React, { useEffect, useState } from 'react';
 import { Plus, Loader2, MapPin } from 'lucide-react';
 import { apiRequest } from '../api';
@@ -80,7 +80,7 @@ export default function OwnerDashboard({ user }) {
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
       <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C766]">
             Кабинет владельца
           </span>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
@@ -112,12 +112,12 @@ export default function OwnerDashboard({ user }) {
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-24 text-sm font-medium text-faint/55">
-          <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#E8C766]" />
           <span>Загрузка пространств...</span>
         </div>
       ) : places.length === 0 ? (
         <div className="rounded-[2rem] border border-dashed border-line/15 bg-card/[0.03] p-14 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d9a37a]/15 text-[#e3b58e]">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8C766]/15 text-[#F0D585]">
             <MapPin className="h-7 w-7" />
           </div>
           <h2 className="text-xl font-bold tracking-tight text-ink">

@@ -1,4 +1,4 @@
-﻿// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
+// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
 // На мобильных устройствах меню сворачивается в бургер.
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -43,14 +43,14 @@ function useTheme() {
 const navLinkClass = ({ isActive }) =>
   `nav-pill ${
     isActive
-      ? 'bronze font-semibold text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
+      ? 'bronze font-semibold text-[#182B49] shadow-[0_10px_24px_-12px_rgba(232,199,102,0.7)]'
       : 'text-faint/70 hover:bg-card/[0.06] hover:text-ink'
   }`;
 
 const mobileLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
     isActive
-      ? 'bronze text-[#24130a] shadow-[0_10px_24px_-12px_rgba(217,163,122,0.7)]'
+      ? 'bronze text-[#182B49] shadow-[0_10px_24px_-12px_rgba(232,199,102,0.7)]'
       : 'text-faint/75 hover:bg-card/[0.06] hover:text-ink'
   }`;
 
@@ -107,7 +107,7 @@ export default function Navbar({ user, onLogout }) {
     <header className="sticky top-0 z-30 border-b border-line/10 bg-shell/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5 font-semibold text-ink">
-          <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#24130a] shadow-[0_10px_24px_-10px_rgba(217,163,122,0.7)]">
+          <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#182B49] shadow-[0_10px_24px_-10px_rgba(232,199,102,0.7)]">
             <QrCode className="h-5 w-5" />
           </span>
           <span className="hidden font-display text-base font-bold tracking-tight sm:inline">
@@ -146,17 +146,17 @@ export default function Navbar({ user, onLogout }) {
           <div className="hidden items-center gap-3 md:flex">
             <Link
               to="/profile"
-              className="hidden items-center gap-2 rounded-full border border-line/10 bg-card/[0.05] px-3.5 py-1.5 text-sm font-medium text-faint/80 transition hover:border-[#d9a37a]/40 hover:text-ink lg:flex"
+              className="hidden items-center gap-2 rounded-full border border-line/10 bg-card/[0.05] px-3.5 py-1.5 text-sm font-medium text-faint/80 transition hover:border-[#E8C766]/40 hover:text-ink lg:flex"
               title="Открыть профиль"
             >
-              <LayoutDashboard className="h-4 w-4 text-[#d9a37a]" />
+              <LayoutDashboard className="h-4 w-4 text-[#E8C766]" />
               <span className="max-w-[160px] truncate">{user.name}</span>
             </Link>
             <button
               type="button"
               onClick={toggle}
               aria-label={light ? 'Включить тёмную тему' : 'Включить светлую тему'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#d9a37a]/40 hover:text-ink"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#E8C766]/40 hover:text-ink"
             >
               {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -175,7 +175,7 @@ export default function Navbar({ user, onLogout }) {
               type="button"
               onClick={toggle}
               aria-label={light ? 'Включить тёмную тему' : 'Включить светлую тему'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#d9a37a]/40 hover:text-ink"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line/10 bg-card/[0.05] text-faint/70 transition hover:border-[#E8C766]/40 hover:text-ink"
             >
               {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -245,7 +245,7 @@ export default function Navbar({ user, onLogout }) {
                     to="/profile"
                     className="flex items-center gap-3 rounded-xl bg-card/[0.05] px-4 py-3 transition hover:bg-card/10"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d9a37a]/15 text-[#e3b58e]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C766]/15 text-[#F0D585]">
                       <UserRound className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -254,7 +254,7 @@ export default function Navbar({ user, onLogout }) {
                       </div>
                       <div className="truncate text-xs text-faint/50">{user.email}</div>
                     </div>
-                    <span className="ml-auto text-xs font-semibold text-[#d9a37a]">Профиль</span>
+                    <span className="ml-auto text-xs font-semibold text-[#E8C766]">Профиль</span>
                   </Link>
                   <div className="flex gap-2">
                     <button

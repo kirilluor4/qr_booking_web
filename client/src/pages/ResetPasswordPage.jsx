@@ -55,7 +55,7 @@ export default function ResetPasswordPage() {
         ) : done ? (
           <div className="mt-6">
             <div className="alert-success">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#AFC0DC]" />
               <div>
                 <div className="font-semibold text-ink">Пароль успешно изменён</div>
                 <div className="mt-1 text-faint/75">Теперь можно войти с новым паролем.</div>

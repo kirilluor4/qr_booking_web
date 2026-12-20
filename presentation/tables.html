@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>QR-Space — таблицы для презентации</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #dfe5ee;
+    font-family: Inter, 'Segoe UI', Arial, sans-serif;
+    color: #14213d;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slide {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    margin: 24px auto;
+    background: #f6f8fb;
+    padding: 46px 56px 84px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(15, 33, 55, 0.18);
+  }
+
+  .slide h1 {
+    margin: 0;
+    font-size: 44px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #14213d;
+  }
+
+  .slide .subtitle {
+    margin: 14px 0 34px;
+    font-size: 21px;
+    line-height: 1.35;
+    color: #56637a;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: #ffffff;
+  }
+
+  thead th {
+    background: #0f2137;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 18px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    vertical-align: middle;
+  }
+
+  thead th:last-child { border-right: none; }
+
+  tbody td {
+    padding: 17px 18px;
+    font-size: 18px;
+    line-height: 1.36;
+    color: #182338;
+    border: 1px solid #d8e0ea;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(odd) td { background: #ffffff; }
+  tbody tr:nth-child(even) td { background: #edf1f7; }
+
+  tbody td:first-child {
+    font-weight: 700;
+    color: #0f2137;
+  }
+
+  .accent {
+    margin: 28px 0 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #182B49;
+  }
+
+  .placeholder {
+    margin: 46px 0 0;
+    font-size: 14px;
+    color: #b03a48;
+  }
+
+  .footer {
+    position: absolute;
+    left: 56px;
+    right: 56px;
+    bottom: 30px;
+    padding-top: 12px;
+    border-top: 1px solid #d8e0ea;
+    font-size: 14px;
+    color: #5c687a;
+  }
+
+  @media print {
+    html, body { background: #ffffff; }
+    .slide {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+
+  @page { size: 1280px 720px; margin: 0; }
+</style>
+</head>
+<body>
+
+  <!-- Слайд 1 -->
+  <section class="slide">
+    <h1>Требования связаны с проверками</h1>
+    <p class="subtitle">Пять строк из матрицы на 14 требований. Статус указан по реализации проекта</p>
+
+    <table>
+      <colgroup>
+        <col style="width: 8%" />
+        <col style="width: 25%" />
+        <col style="width: 39%" />
+        <col style="width: 28%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Элемент</th>
+          <th>Проверка</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>UC1</td>
+          <td>Каталог и поиск</td>
+          <td>Выдавать только места с заполненными данными и корректным расписанием</td>
+          <td>Выполняется по коду</td>
+        </tr>
+        <tr>
+          <td>UC3</td>
+          <td>Бронирование и слоты</td>
+          <td>Создавать бронь со статусом confirmed после проверки пересечений и вместимости</td>
+          <td>Выполняется по коду</td>
+        </tr>
+        <tr>
+          <td>UC4</td>
+          <td>Кабинет владельца и отмена</td>
+          <td>Проверить права владельца и сохранение статуса cancelled</td>
+          <td>Выполняется по коду</td>
+        </tr>
+        <tr>
+          <td>НФТ2</td>
+          <td>Роли и доступ</td>
+          <td>Сверить полномочия user / owner / admin и запись истории</td>
+          <td>Частично</td>
+        </tr>
+        <tr>
+          <td>НФТ3</td>
+          <td>Поддержка и доставка</td>
+          <td>Проверить доставку писем и ответы в чате поддержки</td>
+          <td>Ждёт проверки</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">QR-Space · Пояснительная записка, §7 и приложение К</div>
+  </section>
+
+  <!-- Слайд 2 -->
+  <section class="slide">
+    <h1>Три решения определяют работу сервиса</h1>
+    <p class="subtitle">ADR-001 принят для проектирования. ADR-002 и ADR-003 зафиксированы в прототипе</p>
+
+    <table>
+      <colgroup>
+        <col style="width: 25%" />
+        <col style="width: 27%" />
+        <col style="width: 24%" />
+        <col style="width: 24%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Решение</th>
+          <th>Почему отказались от других</th>
+          <th>Цена выбора</th>
+          <th>Когда пересмотреть</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ADR-001<br />JWT и bcrypt для входа</td>
+          <td>Серверные сессии требуют общего хранилища и усложняют масштабирование</td>
+          <td>Токен действует 7 дней и не отзывается досрочно</td>
+          <td>Появление refresh-токенов или отзыва сессий</td>
+        </tr>
+        <tr>
+          <td>ADR-002<br />PostgreSQL для данных</td>
+          <td>Файловое хранилище не даёт транзакций и теряет данные при рестарте</td>
+          <td>Нужны миграции и резервное копирование</td>
+          <td>Перед реальными пользователями и ростом нагрузки</td>
+        </tr>
+        <tr>
+          <td>ADR-003<br />Фото в БД как base64</td>
+          <td>Отдельное S3-хранилище требует настройки, ключей и оплаты</td>
+          <td>Рост размера БД и трафика ответов API</td>
+          <td>Рост числа мест или превышение лимита 5 МБ</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">QR-Space · Пояснительная записка, §6 и приложение 3</div>
+  </section>
+
+  <!-- Слайд 3 -->
+  <section class="slide">
+    <h1>Открыты вопросы доступа и доставки</h1>
+    <p class="subtitle">Высокие исходные риски получили меры и условия проверки</p>
+
+    <table>
+      <colgroup>
+        <col style="width: 29%" />
+        <col style="width: 34%" />
+        <col style="width: 37%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Риск</th>
+          <th>Мера</th>
+          <th>Что предстоит проверить</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>P1&nbsp; Подбор пароля и чужие брони</td>
+          <td>bcrypt, JWT, подтверждение email и срок сброса пароля 1 час</td>
+          <td>Сценарий сброса пароля и истечение ссылки</td>
+        </tr>
+        <tr>
+          <td>P3 / P5&nbsp; Пересечение броней и потеря истории</td>
+          <td>Серверная проверка интервалов, вместимости слота и статуса cancelled</td>
+          <td>Две одновременные брони на один интервал</td>
+        </tr>
+        <tr>
+          <td>P4&nbsp; Недоставка писем о подтверждении</td>
+          <td>Dev-ссылка при отсутствии SMTP и повторная отправка письма</td>
+          <td>Доставка через реальный SMTP-провайдер</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="accent">p95 ≤ 2 с при 100 пользователях — учебная цель, замер предстоит</p>
+
+    <div class="footer">QR-Space · Пояснительная записка, §8 и приложение И. Оценки и испытания</div>
+  </section>
+
+  <!-- Слайд 4 -->
+  <section class="slide">
+    <h1>Изменения после предзащиты</h1>
+    <p class="subtitle">В версии 1.0 зафиксированы находки самопроверки</p>
+
+    <table>
+      <colgroup>
+        <col style="width: 34%" />
+        <col style="width: 42%" />
+        <col style="width: 24%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Находка самопроверки</th>
+          <th>Что внесено в 1.0</th>
+          <th>Где видно</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>31&nbsp; Кабинет владельца и публичная страница различаются</td>
+          <td>Добавлены шаблоны cinema / kids_room / aquapark и поле meta JSONB</td>
+          <td>§5.8, ADR-002</td>
+        </tr>
+        <tr>
+          <td>32&nbsp; Фото пропадали после рестарта сервера</td>
+          <td>Фото сохраняются в БД как data URL, действует лимит 5 МБ</td>
+          <td>§6, места и загрузка</td>
+        </tr>
+        <tr>
+          <td>33&nbsp; Нет канала связи с гостем и администратором</td>
+          <td>Добавлен чат поддержки пользователь ↔ админ и счётчик непрочитанных</td>
+          <td>ADR-004 и риски P3 / P5</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="placeholder">[После предзащиты внесите 2–3 фактических ответа, число замечаний и номер новой версии.]</p>
+
+    <div class="footer">QR-Space · Пояснительная записка, §7.4. Лист ответов и журнал правок</div>
+  </section>
+
+</body>
+</html>

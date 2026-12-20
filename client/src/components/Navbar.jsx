@@ -1,4 +1,4 @@
-﻿// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
+// Верхняя навигация сайта: главная, правила, «Мои места», админ-панель и выход.
 // На мобильных устройствах меню сворачивается в бургер.
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -110,7 +110,7 @@ export default function Navbar({ user, onLogout }) {
           <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#24130a] shadow-[0_10px_24px_-10px_rgba(217,163,122,0.7)]">
             <QrCode className="h-5 w-5" />
           </span>
-          <span className="hidden font-display text-base font-bold tracking-tight sm:inline">
+          <span className="hidden font-display text-lg font-semibold tracking-tight sm:inline">
             QR<span className="bronze-text">-Space</span>
           </span>
         </Link>

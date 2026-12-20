@@ -74,7 +74,7 @@ export default function AuthView({ onAuthSuccess }) {
           <span className="chip-bronze uppercase tracking-[0.18em]">
             Кабинет владельца
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
             {mode === 'login'
               ? 'Вход в систему'
               : mode === 'register'

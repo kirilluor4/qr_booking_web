@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
         <span className="chip-bronze uppercase tracking-[0.18em]">
           Безопасность
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
           Новый пароль
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-faint/55">

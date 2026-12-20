@@ -54,7 +54,7 @@ export default function HomePage() {
             Платформа QR-Space
           </span>
 
-          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-extrabold leading-[1.15] tracking-tight text-ink sm:text-4xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-[2.75rem] sm:leading-[1.1]">
             Найдите место для{' '}
             <span className="bronze-text">бронирования</span>
           </h1>

@@ -1,4 +1,4 @@
-﻿// Страница правил использования сайта и ограничения ответственности.
+// Страница правил использования сайта и ограничения ответственности.
 import React from 'react';
 import { Scale, ShieldAlert } from 'lucide-react';
 
@@ -13,7 +13,7 @@ export default function RulesPage() {
           <span className="bronze flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[#24130a] shadow-[0_16px_34px_-18px_rgba(217,163,122,0.7)]">
             <Scale className="h-7 w-7" />
           </span>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
             Правила пользования сайтом
           </h1>
         </div>

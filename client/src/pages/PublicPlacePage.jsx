@@ -221,7 +221,7 @@ export default function PublicPlacePage({ user }) {
                 <Clock className="h-3.5 w-3.5" />
                 {place.open_time} — {place.close_time}
               </span>
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+              <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
                 {place.title}
               </h1>
             </div>

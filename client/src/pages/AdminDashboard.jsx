@@ -212,7 +212,7 @@ export default function AdminDashboard() {
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
             Модерация
           </span>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">
             Админ-панель
           </h1>
           <p className="mt-1 text-sm text-faint/55">

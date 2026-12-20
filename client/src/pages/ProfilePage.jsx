@@ -41,7 +41,7 @@ export default function ProfilePage({ user, onUserUpdated }) {
             <UserRound className="h-7 w-7" />
           </span>
           <div>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink">
+            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink">
               Мой профиль
             </h1>
             <p className="mt-1 text-sm text-faint/55">

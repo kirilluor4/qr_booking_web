@@ -83,7 +83,7 @@ export default function OwnerDashboard({ user }) {
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
             Кабинет владельца
           </span>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Мои пространства
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-2">

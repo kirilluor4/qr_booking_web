@@ -176,7 +176,7 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d9a37a]">
               {step === 'template' ? 'Новое пространство' : 'Детали места'}
             </span>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
               {step === 'template' ? 'Выберите шаблон' : 'Создание места'}
             </h2>
           </div>

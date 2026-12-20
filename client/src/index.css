@@ -35,8 +35,8 @@
   }
 
   body {
-    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: Manrope, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
     background-color: #06140f;
     color: rgb(var(--c-ink));
     transition: background-color 0.3s ease, color 0.3s ease;
@@ -46,11 +46,20 @@
     background-color: #f5f2ea;
   }
 
-  /* Заголовки — выразительный display-шрифт */
+  /* Заголовки — элегантная антиква с высоким контрастом штрихов */
   h1,
   h2 {
-    font-family: Unbounded, Inter, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'lnum', 'kern';
+  }
+
+  /* Аккуратные цифры и равномерные интервалы для данных */
+  table,
+  input,
+  button {
+    font-variant-numeric: lining-nums;
   }
 
   ::selection {

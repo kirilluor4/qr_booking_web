@@ -1,4 +1,4 @@
-// Форма входа и регистрации с выбором типа аккаунта: пользователь или владелец места.
+﻿// Форма входа и регистрации с выбором типа аккаунта: пользователь или владелец места.
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Lock, Mail, User, ArrowRight, Loader2, ArrowLeft, KeyRound, Building2, Phone } from 'lucide-react';
@@ -100,7 +100,7 @@ export default function AuthView({ onAuthSuccess }) {
               }}
               className={`rounded-lg py-2.5 transition ${
                 mode === 'login'
-                  ? 'bronze text-[#182B49] shadow-md'
+                  ? 'bronze text-[#24130a] shadow-md'
                   : 'text-faint/55 hover:text-ink'
               }`}
             >
@@ -114,7 +114,7 @@ export default function AuthView({ onAuthSuccess }) {
               }}
               className={`rounded-lg py-2.5 transition ${
                 mode === 'register'
-                  ? 'bronze text-[#182B49] shadow-md'
+                  ? 'bronze text-[#24130a] shadow-md'
                   : 'text-faint/55 hover:text-ink'
               }`}
             >
@@ -134,7 +134,7 @@ export default function AuthView({ onAuthSuccess }) {
                   {forgotResult.devResetUrl && (
                     <a
                       href={forgotResult.devResetUrl}
-                      className="link-copper mt-2 inline-flex items-center gap-1 underline decoration-[#E8C766]/40 underline-offset-2"
+                      className="link-copper mt-2 inline-flex items-center gap-1 underline decoration-[#d9a37a]/40 underline-offset-2"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
                       Открыть ссылку для сброса (dev-режим)
@@ -214,7 +214,7 @@ export default function AuthView({ onAuthSuccess }) {
                       onClick={() => setRole('user')}
                       className={`rounded-xl border px-3.5 py-3 text-left text-sm transition ${
                         role === 'user'
-                          ? 'border-[#E8C766]/60 bg-[#E8C766]/10 text-[#F5E6A8] ring-4 ring-[#E8C766]/10'
+                          ? 'border-[#d9a37a]/60 bg-[#d9a37a]/10 text-[#f3d3b3] ring-4 ring-[#d9a37a]/10'
                           : 'border-line/10 bg-card/[0.04] text-faint/60 hover:border-line/20'
                       }`}
                     >
@@ -226,7 +226,7 @@ export default function AuthView({ onAuthSuccess }) {
                       onClick={() => setRole('owner')}
                       className={`rounded-xl border px-3.5 py-3 text-left text-sm transition ${
                         role === 'owner'
-                          ? 'border-[#E8C766]/60 bg-[#E8C766]/10 text-[#F5E6A8] ring-4 ring-[#E8C766]/10'
+                          ? 'border-[#d9a37a]/60 bg-[#d9a37a]/10 text-[#f3d3b3] ring-4 ring-[#d9a37a]/10'
                           : 'border-line/10 bg-card/[0.04] text-faint/60 hover:border-line/20'
                       }`}
                     >

@@ -1,4 +1,4 @@
-// Кнопка связи с поддержкой внизу страницы и модальное окно чата с админом.
+﻿// Кнопка связи с поддержкой внизу страницы и модальное окно чата с админом.
 import React, { useEffect, useRef, useState } from 'react';
 import { LifeBuoy, X, Send, Loader2, Github, Phone } from 'lucide-react';
 import { apiRequest } from '../api';
@@ -97,7 +97,7 @@ export default function SupportWidget({ user }) {
             }}
             className="btn-outline !rounded-full !px-5 !py-2.5"
           >
-            <LifeBuoy className="h-4 w-4 text-[#E8C766]" />
+            <LifeBuoy className="h-4 w-4 text-[#d9a37a]" />
             <span>Связаться с поддержкой</span>
           </button>
 
@@ -112,7 +112,7 @@ export default function SupportWidget({ user }) {
           <div className="panel flex h-[70vh] w-full max-w-md flex-col overflow-hidden !rounded-[1.75rem]">
             <div className="flex items-center justify-between border-b border-line/10 px-6 py-4">
               <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
                   <LifeBuoy className="h-5 w-5" />
                 </span>
                 Поддержка
@@ -129,7 +129,7 @@ export default function SupportWidget({ user }) {
             <div className="flex-1 space-y-4 overflow-y-auto bg-deep/20 p-5">
               {loading ? (
                 <div className="flex items-center justify-center gap-2 py-10 text-sm font-medium text-faint/55">
-                  <Loader2 className="h-5 w-5 animate-spin text-[#E8C766]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-[#d9a37a]" />
                   <span>Загрузка...</span>
                 </div>
               ) : messages.length === 0 ? (
@@ -145,14 +145,14 @@ export default function SupportWidget({ user }) {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-lg shadow-black/20 ${
                         m.sender_role === 'user'
-                          ? 'bronze rounded-br-md text-[#182B49]'
+                          ? 'bronze rounded-br-md text-[#24130a]'
                           : 'rounded-bl-md border border-line/10 bg-sunken text-ink'
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{m.message}</p>
                       <p
                         className={`mt-1.5 text-[11px] ${
-                          m.sender_role === 'user' ? 'text-[#182B49]/60' : 'text-faint/40'
+                          m.sender_role === 'user' ? 'text-[#24130a]/60' : 'text-faint/40'
                         }`}
                       >
                         {m.sender_role === 'admin' ? 'Админ: ' : ''}

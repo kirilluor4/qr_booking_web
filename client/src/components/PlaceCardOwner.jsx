@@ -1,4 +1,4 @@
-// Карточка места в кабинете владельца: инфо, список броней, QR-код и действия (удаление, отмена).
+﻿// Карточка места в кабинете владельца: инфо, список броней, QR-код и действия (удаление, отмена).
 import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import {
@@ -130,7 +130,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-faint/55">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#E8C766]" />
+                  <Clock className="h-3.5 w-3.5 text-[#d9a37a]" />
                   {place.open_time} — {place.close_time}
                 </span>
                 <a
@@ -150,7 +150,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
           <div className="panel-soft p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8C766]/15 text-[#F0D585]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
                   <Users className="h-4 w-4" />
                 </span>
                 <div>
@@ -218,7 +218,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                 <span>Сохранить</span>
               </button>
               {settingsSaved && (
-                <span className="text-xs font-semibold text-[#AFC0DC]">Настройки сохранены</span>
+                <span className="text-xs font-semibold text-emerald-300">Настройки сохранены</span>
               )}
               {settingsError && (
                 <span className="text-xs font-semibold text-rose-300">{settingsError}</span>
@@ -229,7 +229,7 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
           {/* Список броней */}
           <div className="divider pt-5">
             <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-faint/50">
-              <Calendar className="h-3.5 w-3.5 text-[#E8C766]" />
+              <Calendar className="h-3.5 w-3.5 text-[#d9a37a]" />
               <span>Заявки на бронирование ({allBookings.length})</span>
             </h4>
 
@@ -312,8 +312,8 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#AFC0DC]" />
-                    <span className="text-[#C7D3E8]">Скопировано</span>
+                    <Check className="h-3.5 w-3.5 text-emerald-300" />
+                    <span className="text-emerald-200">Скопировано</span>
                   </>
                 ) : (
                   <>

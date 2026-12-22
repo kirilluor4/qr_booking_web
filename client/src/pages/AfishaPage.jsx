@@ -107,7 +107,7 @@ export default function AfishaPage({ user }) {
               Афиша мероприятий
             </span>
             <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.5rem]">
-              Куда сходить <span className="bronze-text">в городе</span>
+              Куда сходить <span className="bronze-text"></span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-faint/55">
               Концерты, спектакли, выставки и мастер-классы от организаторов «Локации».

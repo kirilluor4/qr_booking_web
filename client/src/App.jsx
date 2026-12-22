@@ -88,16 +88,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="app-bg relative flex min-h-screen flex-col text-ink">
-        {/* Многослойный фон: сетка, цветные «сияния» и тёплые блики */}
+        {/* Мягкие фоновые свечения для глубины */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
-          <div className="app-grid absolute inset-0" />
-          <div className="app-aurora absolute -top-48 left-[-10%] h-[560px] w-[720px] rounded-full bg-emerald-500/20 blur-3xl" />
-          <div className="app-aurora-delayed absolute -right-32 top-10 h-[460px] w-[460px] rounded-full bg-[#f59e0b]/15 blur-3xl" />
-          <div className="app-aurora-delayed absolute bottom-[-14%] left-[22%] h-[520px] w-[620px] rounded-full bg-sky-500/10 blur-3xl" />
-          <div className="app-aurora absolute bottom-[-18%] right-[8%] h-[420px] w-[420px] rounded-full bg-rose-500/10 blur-3xl" />
+          <div className="absolute -top-40 left-1/2 h-[520px] w-[860px] -translate-x-1/2 rounded-full bg-emerald-700/20 blur-3xl" />
+          <div className="absolute -right-24 top-24 h-72 w-72 rounded-full bg-[#d9a37a]/10 blur-3xl" />
         </div>
 
         <Navbar user={user} onLogout={handleLogout} />

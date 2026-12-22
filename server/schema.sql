@@ -1,4 +1,4 @@
--- Схема базы данных PostgreSQL для QR-Space
+-- Схема базы данных PostgreSQL для сервиса «Локация»
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   reset_token_expires TIMESTAMPTZ,
   email_verification_token_hash TEXT,
   email_verification_expires TIMESTAMPTZ,
+  password_changed_at TIMESTAMPTZ, -- время последней смены пароля (отзыв старых JWT)
   apartment VARCHAR(120), -- блок / номер квартиры
   phone VARCHAR(40), -- номер телефона
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -69,3 +70,22 @@ CREATE TABLE IF NOT EXISTS support_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, created_at);
+
+-- 5. Афиша мероприятий (организатор добавляет мероприятие)
+CREATE TABLE IF NOT EXISTS events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(160) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  age_rating VARCHAR(5) NOT NULL DEFAULT '0+' CHECK (age_rating IN ('0+', '6+', '12+', '14+', '16+', '18+')),
+  price NUMERIC(10, 2), -- цена билета; NULL, если бесплатно
+  is_free BOOLEAN NOT NULL DEFAULT FALSE,
+  address VARCHAR(255) NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  event_date DATE,
+  event_time VARCHAR(5), -- формат HH:MM
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_owner ON events(owner_id);
+CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);

@@ -37,13 +37,13 @@
   body {
     font-family: Manrope, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'ss01', 'cv11';
-    background-color: #06140f;
+    background-color: #04120e;
     color: rgb(var(--c-ink));
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   .theme-light body {
-    background-color: #f5f2ea;
+    background-color: #fdf8f0;
   }
 
   /* Заголовки — элегантная антиква с высоким контрастом штрихов */
@@ -100,21 +100,69 @@
 }
 
 @layer components {
-  /* Тёмный изумрудный фон с мягкими световыми пятнами */
+  /* Тёмный изумрудный фон: глубина, «северное сияние» и тёплые блики */
   .app-bg {
-    background-color: #06140f;
+    background-color: #04120e;
     background-image:
-      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.5), transparent 60%),
-      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.18), transparent 55%),
-      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.65), transparent 60%);
+      radial-gradient(1100px 620px at 8% -12%, rgba(16, 185, 129, 0.32), transparent 62%),
+      radial-gradient(900px 560px at 102% -4%, rgba(245, 158, 11, 0.2), transparent 58%),
+      radial-gradient(760px 620px at 78% 58%, rgba(56, 189, 248, 0.1), transparent 62%),
+      radial-gradient(900px 640px at 30% 118%, rgba(20, 83, 45, 0.7), transparent 64%),
+      linear-gradient(180deg, #04120e 0%, #071c15 48%, #04130f 100%);
+    background-attachment: fixed;
   }
 
+  /* Светлая тема: тёплый кремовый фон с персиково-мятно-лавандовыми переливами */
   .theme-light .app-bg {
-    background-color: #f5f2ea;
+    background-color: #fdf8f0;
     background-image:
-      radial-gradient(900px 520px at 15% -10%, rgba(22, 101, 78, 0.14), transparent 60%),
-      radial-gradient(800px 480px at 95% 0%, rgba(180, 116, 74, 0.14), transparent 55%),
-      radial-gradient(700px 520px at 50% 110%, rgba(11, 61, 47, 0.1), transparent 60%);
+      radial-gradient(1000px 580px at 6% -12%, rgba(251, 146, 60, 0.3), transparent 60%),
+      radial-gradient(880px 540px at 98% -6%, rgba(56, 189, 248, 0.28), transparent 58%),
+      radial-gradient(820px 600px at 86% 96%, rgba(236, 72, 153, 0.2), transparent 60%),
+      radial-gradient(820px 620px at 16% 112%, rgba(16, 185, 129, 0.24), transparent 62%),
+      linear-gradient(155deg, #fffaf2 0%, #f3fbf7 48%, #fff5fb 100%);
+    background-attachment: fixed;
+  }
+
+  /* Декоративная сетка поверх фона */
+  .app-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+  }
+
+  .theme-light .app-grid {
+    background-image:
+      linear-gradient(rgba(180, 83, 9, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 118, 110, 0.07) 1px, transparent 1px);
+  }
+
+  /* Плавно дышащие цветные пятна */
+  .app-aurora {
+    animation: aurora-drift 22s ease-in-out infinite alternate;
+  }
+
+  .app-aurora-delayed {
+    animation: aurora-drift 26s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes aurora-drift {
+    0% {
+      transform: translate3d(-2%, -1%, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(3%, 2%, 0) scale(1.08);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-aurora,
+    .app-aurora-delayed {
+      animation: none;
+    }
   }
 
   /* Основная панель */
@@ -126,9 +174,13 @@
   }
 
   .theme-light .panel {
-    border-color: rgba(13, 42, 33, 0.1);
-    background: linear-gradient(160deg, #ffffff 0%, #fbf9f3 100%);
-    box-shadow: 0 24px 50px -30px rgba(13, 42, 33, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border-color: rgba(180, 83, 9, 0.14);
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 249, 240, 0.95) 55%, rgba(240, 253, 250, 0.94) 100%);
+    box-shadow:
+      0 26px 55px -32px rgba(180, 83, 9, 0.35),
+      0 18px 40px -30px rgba(15, 118, 110, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .panel-soft {
@@ -137,13 +189,17 @@
   }
 
   .theme-light .panel-soft {
-    border-color: rgba(13, 42, 33, 0.1);
-    background: rgba(13, 42, 33, 0.04);
+    border-color: rgba(15, 118, 110, 0.14);
+    background: linear-gradient(150deg, rgba(255, 247, 237, 0.85) 0%, rgba(240, 253, 250, 0.75) 100%);
   }
 
   /* Фирменная бронзовая заливка */
   .bronze {
     background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 28%, #b97b50 55%, #e2b28b 82%, #c68e63 100%);
+  }
+
+  .theme-light .bronze {
+    background-image: linear-gradient(135deg, #ffe1b8 0%, #ffb86b 28%, #f2884b 55%, #ffc987 82%, #f79d5c 100%);
   }
 
   .bronze-text {
@@ -153,9 +209,9 @@
     color: transparent;
   }
 
-  /* В светлой теме бронзовый текст затемняем для контраста */
+  /* В светлой теме бронзовый текст ярче и контрастнее */
   .theme-light .bronze-text {
-    background-image: linear-gradient(120deg, #a05f32 0%, #8a4f28 45%, #7c4a26 70%, #a05f32 100%);
+    background-image: linear-gradient(120deg, #c2410c 0%, #ea580c 35%, #db2777 68%, #0f766e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -166,6 +222,12 @@
     color: #24130a;
     background-image: linear-gradient(135deg, #f3d3b3 0%, #d9a37a 30%, #b97b50 58%, #e2b28b 84%, #c68e63 100%);
     box-shadow: 0 14px 30px -14px rgba(217, 163, 122, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .theme-light .btn-bronze {
+    color: #3b1a05;
+    background-image: linear-gradient(135deg, #ffd59e 0%, #ffb067 30%, #f58445 58%, #ffc17d 84%, #f79252 100%);
+    box-shadow: 0 16px 32px -16px rgba(234, 88, 12, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 
   .btn-bronze:hover:not(:disabled) {
@@ -190,14 +252,16 @@
   }
 
   .theme-light .btn-outline {
-    border-color: rgba(13, 42, 33, 0.18);
-    background: rgba(255, 255, 255, 0.65);
+    border-color: rgba(15, 118, 110, 0.25);
+    background: rgba(255, 255, 255, 0.8);
     color: rgb(var(--c-ink));
+    box-shadow: 0 10px 22px -18px rgba(15, 118, 110, 0.5);
   }
 
   .theme-light .btn-outline:hover:not(:disabled) {
     background: #ffffff;
-    border-color: rgba(185, 123, 80, 0.55);
+    border-color: rgba(234, 88, 12, 0.55);
+    color: #9a3412;
   }
 
   .btn-dark {
@@ -230,21 +294,28 @@
   }
 
   .theme-light .field {
-    border-color: rgba(13, 42, 33, 0.15);
+    border-color: rgba(15, 118, 110, 0.2);
     background: #ffffff;
     color: rgb(var(--c-ink));
+    box-shadow: 0 8px 20px -18px rgba(15, 118, 110, 0.45);
   }
 
   .theme-light .field::placeholder {
-    color: rgba(13, 42, 33, 0.35);
+    color: rgba(13, 42, 33, 0.38);
   }
 
   .theme-light .field:focus {
     background: #ffffff;
+    border-color: rgba(234, 88, 12, 0.55);
+    box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.18);
   }
 
   .label {
     @apply mb-2 block text-sm font-semibold text-emerald-50/80;
+  }
+
+  .theme-light .label {
+    color: rgba(13, 42, 33, 0.78);
   }
 
   /* Мелкие метки и бейджи */
@@ -258,9 +329,9 @@
   }
 
   .theme-light .chip-bronze {
-    border-color: rgba(185, 123, 80, 0.4);
-    background: rgba(217, 163, 122, 0.18);
-    color: #7c4a26;
+    border-color: rgba(234, 88, 12, 0.35);
+    background: linear-gradient(120deg, rgba(255, 237, 213, 0.95) 0%, rgba(255, 228, 230, 0.9) 100%);
+    color: #c2410c;
   }
 
   .chip-success {
@@ -269,8 +340,8 @@
   }
 
   .theme-light .chip-success {
-    border-color: rgba(4, 120, 87, 0.3);
-    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(5, 150, 105, 0.35);
+    background: linear-gradient(120deg, rgba(209, 250, 229, 0.95) 0%, rgba(207, 250, 254, 0.9) 100%);
     color: #047857;
   }
 
@@ -280,8 +351,8 @@
   }
 
   .theme-light .chip-danger {
-    border-color: rgba(190, 18, 60, 0.3);
-    background: rgba(244, 63, 94, 0.1);
+    border-color: rgba(225, 29, 72, 0.32);
+    background: linear-gradient(120deg, rgba(255, 228, 230, 0.95) 0%, rgba(253, 232, 255, 0.9) 100%);
     color: #be123c;
   }
 
@@ -291,8 +362,8 @@
   }
 
   .theme-light .chip-warn {
-    border-color: rgba(180, 83, 9, 0.3);
-    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(217, 119, 6, 0.38);
+    background: linear-gradient(120deg, rgba(254, 243, 199, 0.95) 0%, rgba(255, 237, 213, 0.95) 100%);
     color: #b45309;
   }
 
@@ -302,9 +373,9 @@
   }
 
   .theme-light .chip-muted {
-    border-color: rgba(13, 42, 33, 0.15);
-    background: rgba(13, 42, 33, 0.05);
-    color: rgba(13, 42, 33, 0.7);
+    border-color: rgba(15, 118, 110, 0.18);
+    background: rgba(240, 253, 250, 0.8);
+    color: rgba(13, 42, 33, 0.72);
   }
 
   .muted {
@@ -316,11 +387,11 @@
   }
 
   .theme-light .link-copper {
-    color: #a05f32;
+    color: #c2410c;
   }
 
   .theme-light .link-copper:hover {
-    color: #7c4a26;
+    color: #9a3412;
   }
 
   .alert-error {
@@ -329,8 +400,8 @@
   }
 
   .theme-light .alert-error {
-    border-color: rgba(190, 18, 60, 0.25);
-    background: rgba(244, 63, 94, 0.08);
+    border-color: rgba(225, 29, 72, 0.28);
+    background: linear-gradient(120deg, rgba(255, 241, 242, 0.95) 0%, rgba(255, 228, 230, 0.9) 100%);
     color: #9f1239;
   }
 
@@ -340,8 +411,8 @@
   }
 
   .theme-light .alert-success {
-    border-color: rgba(4, 120, 87, 0.25);
-    background: rgba(16, 185, 129, 0.09);
+    border-color: rgba(5, 150, 105, 0.28);
+    background: linear-gradient(120deg, rgba(236, 253, 245, 0.95) 0%, rgba(236, 254, 255, 0.9) 100%);
     color: #065f46;
   }
 
@@ -351,8 +422,8 @@
   }
 
   .theme-light .alert-warn {
-    border-color: rgba(180, 83, 9, 0.25);
-    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(217, 119, 6, 0.3);
+    background: linear-gradient(120deg, rgba(255, 251, 235, 0.95) 0%, rgba(255, 237, 213, 0.95) 100%);
     color: #92400e;
   }
 
@@ -361,7 +432,7 @@
   }
 
   .theme-light .divider {
-    border-color: rgba(13, 42, 33, 0.12);
+    border-color: rgba(15, 118, 110, 0.16);
   }
 
   .nav-pill {

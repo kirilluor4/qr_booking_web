@@ -51,6 +51,25 @@ async function runMigrations() {
     // Сеанс кино может иметь start_time == end_time (отметка визита на момент)
     `ALTER TABLE bookings DROP CONSTRAINT IF EXISTS chk_booking_time_order`,
     `ALTER TABLE bookings ADD CONSTRAINT chk_booking_time_order CHECK (start_time <= end_time)`,
+    // Время смены пароля: отзывает ранее выданные JWT-токены
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ`,
+    // Афиша мероприятий: организатор добавляет мероприятие с фото, ценой, возрастом и адресом
+    `CREATE TABLE IF NOT EXISTS events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title VARCHAR(160) NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      age_rating VARCHAR(5) NOT NULL DEFAULT '0+',
+      price NUMERIC(10, 2),
+      is_free BOOLEAN NOT NULL DEFAULT FALSE,
+      address VARCHAR(255) NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL DEFAULT '',
+      event_date DATE,
+      event_time VARCHAR(5),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_events_owner ON events(owner_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date)`,
   ];
   for (const sql of migrations) {
     try {

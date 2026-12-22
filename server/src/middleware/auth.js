@@ -1,7 +1,37 @@
 // Проверка JWT-токена и контроль ролей (user / owner / admin).
+// Роль и статус аккаунта берутся из базы данных, а не из тела токена:
+// заблокированный пользователь и пользователь с изменённой ролью теряют доступ
+// сразу, не дожидаясь истечения срока действия токена.
 const jwt = require('jsonwebtoken');
+const db = require('../db');
 
-function requireAuth(req, res, next) {
+const SESSION_TTL_DAYS = 7;
+
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (secret) return secret;
+  // В продакшене без секретного ключа сервер не запускается
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET не задан: укажите секретный ключ в окружении');
+  }
+  return 'dev-secret';
+}
+
+function verifyToken(token) {
+  return jwt.verify(token, getJwtSecret());
+}
+
+// Загружает актуальные данные пользователя из БД
+async function loadAccount(userId) {
+  const result = await db.query(
+    `SELECT id, name, email, role, is_blocked, email_verified, password_changed_at
+     FROM users WHERE id = $1`,
+    [userId]
+  );
+  return result.rows[0] || null;
+}
+
+async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
@@ -9,24 +39,46 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Требуется авторизация' });
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret');
-    req.user = {
-      id: payload.userId,
-      email: payload.email,
-      name: payload.name,
-      role: payload.role || 'user',
-    };
-    return next();
+    payload = verifyToken(token);
   } catch (err) {
     return res.status(401).json({ error: 'Недействительный или истекший токен' });
   }
+
+  try {
+    const account = await loadAccount(payload.userId);
+    if (!account) {
+      return res.status(401).json({ error: 'Аккаунт не найден' });
+    }
+    if (account.is_blocked) {
+      return res.status(403).json({ error: 'Ваш аккаунт заблокирован администратором' });
+    }
+    // Токены, выданные до смены пароля, считаются недействительными
+    if (
+      account.password_changed_at &&
+      payload.iat * 1000 < new Date(account.password_changed_at).getTime()
+    ) {
+      return res.status(401).json({ error: 'Сессия устарела: войдите заново' });
+    }
+    req.user = {
+      id: account.id,
+      email: account.email,
+      name: account.name,
+      role: account.role,
+      emailVerified: account.email_verified,
+    };
+    return next();
+  } catch (err) {
+    console.error('Auth middleware error:', err);
+    return res.status(500).json({ error: 'Ошибка проверки авторизации' });
+  }
 }
 
-// Доступ только для ролей owner и admin (создание/удаление мест)
+// Доступ только для ролей owner и admin (создание мест и мероприятий)
 function requireOwnerOrAdmin(req, res, next) {
   if (!req.user || !['owner', 'admin'].includes(req.user.role)) {
-    return res.status(403).json({ error: 'Создавать места могут только владельцы' });
+    return res.status(403).json({ error: 'Добавлять места и мероприятия могут только организаторы' });
   }
   return next();
 }
@@ -39,4 +91,4 @@ function requireAdmin(req, res, next) {
   return next();
 }
 
-module.exports = { requireAuth, requireOwnerOrAdmin, requireAdmin };
+module.exports = { requireAuth, requireOwnerOrAdmin, requireAdmin, verifyToken, loadAccount, SESSION_TTL_DAYS };

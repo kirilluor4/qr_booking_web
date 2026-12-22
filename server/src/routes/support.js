@@ -29,6 +29,9 @@ router.post('/', requireAuth, async (req, res) => {
     if (!message) {
       return res.status(400).json({ error: 'Сообщение не может быть пустым' });
     }
+    if (message.length > 2000) {
+      return res.status(400).json({ error: 'Сообщение слишком длинное (максимум 2000 символов)' });
+    }
     const result = await db.query(
       `INSERT INTO support_messages (user_id, sender_role, message)
        VALUES ($1, 'user', $2)

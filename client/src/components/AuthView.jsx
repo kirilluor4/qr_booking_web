@@ -72,7 +72,7 @@ export default function AuthView({ onAuthSuccess }) {
       <div className="panel p-7 sm:p-9">
         <div className="mb-7">
           <span className="chip-bronze uppercase tracking-[0.18em]">
-            Кабинет владельца
+            Локация · аккаунт
           </span>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink">
             {mode === 'login'
@@ -307,10 +307,10 @@ export default function AuthView({ onAuthSuccess }) {
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Минимум 6 символов"
+                    placeholder="Минимум 8 символов"
                     className="field !pl-11"
                   />
                 </div>
@@ -325,10 +325,10 @@ export default function AuthView({ onAuthSuccess }) {
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Минимум 6 символов"
+                    placeholder="Минимум 8 символов"
                     className="field !pl-11"
                   />
                 </div>

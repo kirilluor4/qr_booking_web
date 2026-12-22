@@ -51,17 +51,23 @@ export default function HomePage() {
         <div className="relative">
           <span className="chip-bronze uppercase tracking-[0.2em]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#e3b58e]" />
-            Платформа QR-Space
+            Бронирование и афиша
           </span>
 
           <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-semibold leading-[1.15] tracking-tight text-ink sm:text-[2.75rem] sm:leading-[1.1]">
             Найдите место для{' '}
             <span className="bronze-text">бронирования</span>
+            <br className="hidden sm:block" /> и события по душе
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-faint/55 sm:text-lg">
-            Поиск по местам, добавленным владельцами на платформу QR-Space. Бронируйте за пару
+            «Локация» — места рядом с вами и яркая афиша мероприятий. Бронируйте за пару
             кликов — как в отеле у моря.
           </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/afisha" className="btn-bronze">
+              <span>Открыть афишу</span>
+            </Link>
+          </div>
         </div>
       </div>
 

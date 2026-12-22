@@ -1,13 +1,45 @@
-// Бронирование: публичное создание брони гостем и отмена брони владельцем места.
+// Бронирование: создание брони гостем и отмена брони владельцем места.
+// Ограничение количества броней действует на человека: не более двух активных броней.
 const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/auth');
-const { isValidTimeFormat, timeToMinutes, intervalsOverlap } = require('../utils/time');
+const { rateLimit } = require('../middleware/security');
+const { isValidTimeFormat, timeToMinutes } = require('../utils/time');
 
 const router = express.Router();
 
+const MAX_ACTIVE_BOOKINGS_PER_USER = 2;
+
+function localDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// Момент даты и времени в локальном часовом поясе сервера
+function toLocalDateTime(dateStr, timeStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const [hh, mm] = String(timeStr).split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm, 0, 0);
+}
+
+function isPastMoment(dateStr, timeStr) {
+  return toLocalDateTime(dateStr, timeStr).getTime() <= Date.now();
+}
+
+// Активная бронь — подтверждённая и ещё не завершившаяся
+function isActiveBooking(booking, now = new Date()) {
+  const end = toLocalDateTime(booking.booking_date, booking.end_time || booking.start_time);
+  return end.getTime() > now.getTime();
+}
+
 // POST /api/bookings — бронирование только авторизованным пользователем с подтверждённой почтой
-router.post('/', requireAuth, async (req, res) => {
+router.post(
+  '/',
+  requireAuth,
+  rateLimit({ windowMs: 60 * 1000, max: 20, message: 'Слишком много попыток бронирования. Подождите минуту.' }),
+  async (req, res) => {
   try {
     const {
       place_id,
@@ -58,6 +90,30 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Время окончания должно быть позже времени начала' });
     }
 
+    // Нельзя бронировать прошедшее время
+    if (isPastMoment(booking_date, start_time)) {
+      return res.status(400).json({
+        error: 'Нельзя забронировать прошедшее время — выберите более поздний интервал',
+        code: 'BOOKING_IN_PAST',
+      });
+    }
+
+    // Лимит двух активных броней на человека (независимо от места)
+    const activeRes = await db.query(
+      `SELECT booking_date::text AS booking_date, start_time, end_time
+       FROM bookings
+       WHERE user_id = $1 AND status = 'confirmed' AND booking_date >= $2`,
+      [account.id, localDateStr()]
+    );
+    const now = new Date();
+    const activeCount = activeRes.rows.filter((b) => isActiveBooking(b, now)).length;
+    if (activeCount >= MAX_ACTIVE_BOOKINGS_PER_USER) {
+      return res.status(409).json({
+        error: `У вас уже ${MAX_ACTIVE_BOOKINGS_PER_USER} активные брони. Можно иметь не более двух активных броней одновременно.`,
+        code: 'BOOKING_LIMIT_REACHED',
+      });
+    }
+
     const placeRes = await db.query(
       `SELECT id, open_time, close_time, allow_multiple_bookings, max_bookings_per_slot, template, meta
        FROM places WHERE id = $1`,
@@ -99,31 +155,8 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(201).json({ booking: insertRes.rows[0] });
     }
 
-    // Проверка пересечений с активными бронями на эту дату
-    const existingRes = await db.query(
-      `SELECT id, start_time, end_time
-       FROM bookings
-       WHERE place_id = $1 AND booking_date = $2 AND status = 'confirmed'`,
-      [place_id, booking_date]
-    );
-
-    const capacity = place.allow_multiple_bookings
-      ? Math.max(1, Number(place.max_bookings_per_slot) || 1)
-      : 1;
-
-    const overlappingCount = existingRes.rows.filter((b) =>
-      intervalsOverlap(start_time, end_time, b.start_time, b.end_time)
-    ).length;
-
-    if (overlappingCount >= capacity) {
-      return res.status(409).json({
-        error:
-          capacity > 1
-            ? `На выбранное время уже достигнут лимит броней (${capacity})`
-            : 'Выбранный интервал пересекается с уже существующей бронью',
-      });
-    }
-
+    // Место может принимать несколько броней на один интервал —
+    // ограничение количества броней действует на человека (см. проверку выше).
     const insertRes = await db.query(
       `INSERT INTO bookings (place_id, user_id, guest_name, guest_contact, booking_date, start_time, end_time, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, 'confirmed')
@@ -145,7 +178,8 @@ router.post('/', requireAuth, async (req, res) => {
     console.error('Create booking error:', err);
     return res.status(500).json({ error: 'Ошибка при создании бронирования' });
   }
-});
+  }
+);
 
 // PATCH /api/bookings/:id/cancel — отмена брони владельцем места
 router.patch('/:id/cancel', requireAuth, async (req, res) => {

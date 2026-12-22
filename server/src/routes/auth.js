@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, SESSION_TTL_DAYS } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/security');
 const { sendEmail, isEmailConfigured } = require('../utils/email');
 
 const router = express.Router();
@@ -13,12 +14,32 @@ const router = express.Router();
 const ALLOWED_ROLES = ['user', 'owner'];
 const VERIFY_TTL_HOURS = 24;
 const RESET_TTL_HOURS = 1;
+const BCRYPT_ROUNDS = 12;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET не задан: укажите секретный ключ в окружении');
+  }
+  return 'dev-secret';
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function signToken(user) {
   return jwt.sign(
     { userId: user.id, email: user.email, name: user.name, role: user.role },
-    process.env.JWT_SECRET || 'dev-secret',
-    { expiresIn: '7d' }
+    getJwtSecret(),
+    { expiresIn: `${SESSION_TTL_DAYS}d` }
   );
 }
 
@@ -54,26 +75,36 @@ function publicUser(row) {
 }
 
 // POST /api/auth/register
-router.post('/register', async (req, res) => {
+router.post(
+  '/register',
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: 'Слишком много попыток регистрации. Попробуйте позже.' }),
+  async (req, res) => {
   try {
     const { name, email, password, role, apartment, phone } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Укажите имя, email и пароль' });
     }
-    if (String(password).length < 6) {
-      return res.status(400).json({ error: 'Пароль должен содержать минимум 6 символов' });
+    const cleanName = String(name).trim();
+    if (cleanName.length < 2 || cleanName.length > 120) {
+      return res.status(400).json({ error: 'Имя должно содержать от 2 до 120 символов' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (normalizedEmail.length > 255 || !EMAIL_RE.test(normalizedEmail)) {
+      return res.status(400).json({ error: 'Укажите корректный email' });
+    }
+    if (String(password).length < 8 || String(password).length > 128) {
+      return res.status(400).json({ error: 'Пароль должен содержать от 8 до 128 символов' });
     }
 
     // Роль выбирает только между user и owner; admin регистрируется вручную через БД
     const finalRole = ALLOWED_ROLES.includes(role) ? role : 'user';
 
-    const normalizedEmail = String(email).trim().toLowerCase();
     const existing = await db.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
     if (existing.rows.length > 0) {
       return res.status(409).json({ error: 'Пользователь с таким email уже зарегистрирован' });
     }
 
-    const passwordHash = await bcrypt.hash(String(password), 10);
+    const passwordHash = await bcrypt.hash(String(password), BCRYPT_ROUNDS);
     const verifyToken = makeToken();
     const verifyHash = hashToken(verifyToken);
 
@@ -83,12 +114,12 @@ router.post('/register', async (req, res) => {
        VALUES ($1, $2, $3, $4, $5, $6, FALSE, $7, NOW() + ($8 || ' hours')::interval)
        RETURNING id, name, email, role, apartment, phone, email_verified, created_at`,
       [
-        String(name).trim(),
+        cleanName,
         normalizedEmail,
         passwordHash,
         finalRole,
-        apartment ? String(apartment).trim() : null,
-        phone ? String(phone).trim() : null,
+        apartment ? String(apartment).trim().slice(0, 120) : null,
+        phone ? String(phone).trim().slice(0, 40) : null,
         verifyHash,
         String(VERIFY_TTL_HOURS),
       ]
@@ -96,11 +127,12 @@ router.post('/register', async (req, res) => {
 
     const user = result.rows[0];
     const verifyUrl = buildClientUrl(`/verify-email?token=${verifyToken}`);
+    const safeName = escapeHtml(user.name);
     const sent = await sendEmail({
       to: user.email,
-      subject: 'QR-Space — подтверждение почты',
+      subject: 'Локация — подтверждение почты',
       text: `Здравствуйте, ${user.name}!\n\nПодтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):\n${verifyUrl}`,
-      html: `<p>Здравствуйте, ${user.name}!</p><p>Подтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
+      html: `<p>Здравствуйте, ${safeName}!</p><p>Подтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
     });
 
     const token = signToken(user);
@@ -116,10 +148,14 @@ router.post('/register', async (req, res) => {
     console.error('Register error:', err);
     return res.status(500).json({ error: 'Ошибка при регистрации' });
   }
-});
+  }
+);
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post(
+  '/login',
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 15, message: 'Слишком много попыток входа. Попробуйте позже.' }),
+  async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -157,7 +193,8 @@ router.post('/login', async (req, res) => {
     console.error('Login error:', err);
     return res.status(500).json({ error: 'Ошибка при входе' });
   }
-});
+  }
+);
 
 // GET /api/auth/me
 router.get('/me', requireAuth, async (req, res) => {
@@ -183,7 +220,10 @@ router.get('/me', requireAuth, async (req, res) => {
 });
 
 // POST /api/auth/verify-email — подтверждение почты по токену из письма
-router.post('/verify-email', async (req, res) => {
+router.post(
+  '/verify-email',
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 20 }),
+  async (req, res) => {
   try {
     const token = String(req.body.token || '').trim();
     if (!token) {
@@ -211,10 +251,15 @@ router.post('/verify-email', async (req, res) => {
     console.error('Verify email error:', err);
     return res.status(500).json({ error: 'Ошибка при подтверждении почты' });
   }
-});
+  }
+);
 
 // POST /api/auth/resend-verification — повторная отправка письма с подтверждением
-router.post('/resend-verification', requireAuth, async (req, res) => {
+router.post(
+  '/resend-verification',
+  requireAuth,
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Письмо можно запросить не чаще 5 раз за 10 минут' }),
+  async (req, res) => {
   try {
     const result = await db.query(
       'SELECT id, name, email, email_verified FROM users WHERE id = $1',
@@ -239,11 +284,12 @@ router.post('/resend-verification', requireAuth, async (req, res) => {
     );
 
     const verifyUrl = buildClientUrl(`/verify-email?token=${verifyToken}`);
+    const safeName = escapeHtml(user.name);
     const sent = await sendEmail({
       to: user.email,
-      subject: 'QR-Space — подтверждение почты',
+      subject: 'Локация — подтверждение почты',
       text: `Здравствуйте, ${user.name}!\n\nПодтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):\n${verifyUrl}`,
-      html: `<p>Здравствуйте, ${user.name}!</p><p>Подтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
+      html: `<p>Здравствуйте, ${safeName}!</p><p>Подтвердите почту по ссылке (действует ${VERIFY_TTL_HOURS} ч.):</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
     });
 
     return res.json({
@@ -255,10 +301,14 @@ router.post('/resend-verification', requireAuth, async (req, res) => {
     console.error('Resend verification error:', err);
     return res.status(500).json({ error: 'Не удалось отправить письмо' });
   }
-});
+  }
+);
 
 // POST /api/auth/forgot-password — запрос ссылки на сброс пароля
-router.post('/forgot-password', async (req, res) => {
+router.post(
+  '/forgot-password',
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Слишком много запросов на восстановление. Попробуйте позже.' }),
+  async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!email) {
@@ -287,11 +337,12 @@ router.post('/forgot-password', async (req, res) => {
     );
 
     const resetUrl = buildClientUrl(`/reset-password?token=${resetToken}`);
+    const safeName = escapeHtml(user.name);
     const sent = await sendEmail({
       to: user.email,
-      subject: 'QR-Space — восстановление пароля',
+      subject: 'Локация — восстановление пароля',
       text: `Здравствуйте, ${user.name}!\n\nДля сброса пароля перейдите по ссылке (действует ${RESET_TTL_HOURS} ч.):\n${resetUrl}\n\nЕсли вы не запрашивали сброс, проигнорируйте это письмо.`,
-      html: `<p>Здравствуйте, ${user.name}!</p><p>Для сброса пароля перейдите по ссылке (действует ${RESET_TTL_HOURS} ч.):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>Если вы не запрашивали сброс, проигнорируйте это письмо.</p>`,
+      html: `<p>Здравствуйте, ${safeName}!</p><p>Для сброса пароля перейдите по ссылке (действует ${RESET_TTL_HOURS} ч.):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>Если вы не запрашивали сброс, проигнорируйте это письмо.</p>`,
     });
 
     return res.json({
@@ -304,18 +355,22 @@ router.post('/forgot-password', async (req, res) => {
     console.error('Forgot password error:', err);
     return res.status(500).json({ error: 'Ошибка при запросе сброса пароля' });
   }
-});
+  }
+);
 
 // POST /api/auth/reset-password — установка нового пароля по токену
-router.post('/reset-password', async (req, res) => {
+router.post(
+  '/reset-password',
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: 'Слишком много попыток сброса пароля. Попробуйте позже.' }),
+  async (req, res) => {
   try {
     const token = String(req.body.token || '').trim();
     const password = String(req.body.password || '');
     if (!token) {
       return res.status(400).json({ error: 'Не указан токен сброса пароля' });
     }
-    if (password.length < 6) {
-      return res.status(400).json({ error: 'Пароль должен содержать минимум 6 символов' });
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({ error: 'Пароль должен содержать от 8 до 128 символов' });
     }
 
     const tokenHash = hashToken(token);
@@ -323,11 +378,12 @@ router.post('/reset-password', async (req, res) => {
       `UPDATE users
        SET password_hash = $1,
            reset_token_hash = NULL,
-           reset_token_expires = NULL
+           reset_token_expires = NULL,
+           password_changed_at = NOW()
        WHERE reset_token_hash = $2
          AND reset_token_expires > NOW()
        RETURNING id, email`,
-      [await bcrypt.hash(password, 10), tokenHash]
+      [await bcrypt.hash(password, BCRYPT_ROUNDS), tokenHash]
     );
 
     if (result.rows.length === 0) {
@@ -339,17 +395,18 @@ router.post('/reset-password', async (req, res) => {
     console.error('Reset password error:', err);
     return res.status(500).json({ error: 'Ошибка при сбросе пароля' });
   }
-});
+  }
+);
 
 // PATCH /api/auth/me — редактирование собственного профиля (имя, квартира, телефон)
 router.patch('/me', requireAuth, async (req, res) => {
   try {
     const name = req.body.name !== undefined ? String(req.body.name).trim() : null;
-    const apartment = req.body.apartment !== undefined ? String(req.body.apartment).trim() : null;
-    const phone = req.body.phone !== undefined ? String(req.body.phone).trim() : null;
+    const apartment = req.body.apartment !== undefined ? String(req.body.apartment).trim().slice(0, 120) : null;
+    const phone = req.body.phone !== undefined ? String(req.body.phone).trim().slice(0, 40) : null;
 
-    if (name !== null && !name) {
-      return res.status(400).json({ error: 'Имя не может быть пустым' });
+    if (name !== null && (name.length < 2 || name.length > 120)) {
+      return res.status(400).json({ error: 'Имя должно содержать от 2 до 120 символов' });
     }
 
     const result = await db.query(

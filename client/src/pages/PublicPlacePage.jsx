@@ -40,6 +40,16 @@ function todayStr() {
   return `${y}-${m}-${day}`;
 }
 
+// Время уже прошло: прошедшая дата или время на сегодня <= текущего
+function isPastSlot(dateStr, timeStr) {
+  const now = new Date();
+  const today = todayStr();
+  if (dateStr < today) return true;
+  if (dateStr > today) return false;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  return toMin(timeStr) <= nowMinutes;
+}
+
 export default function PublicPlacePage({ user }) {
   const { id } = useParams();
   const location = useLocation();
@@ -103,15 +113,15 @@ export default function PublicPlacePage({ user }) {
     };
   }, [id, selectedDate, place]);
 
-  // Вместимость интервала: 1 бронь или N при включённой настройке владельца
-  const capacity = useMemo(() => {
-    if (!place) return 1;
-    return place.allow_multiple_bookings
-      ? Math.max(1, Number(place.max_bookings_per_slot) || 1)
-      : 1;
-  }, [place]);
+  // Тик каждые 30 секунд, чтобы прошедшие интервалы блокировались без перезагрузки
+  const [nowTick, setNowTick] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
-  // Сегменты шкалы занятости (по шагу 30 мин для наглядности)
+  // Сегменты шкалы (по шагу 30 мин). Занятость места больше не блокирует бронь —
+  // ограничение действует на человека: не более двух активных броней.
   const timelineSegments = useMemo(() => {
     if (!place) return [];
     const openM = toMin(place.open_time);
@@ -122,19 +132,20 @@ export default function PublicPlacePage({ user }) {
       const s = toHHMM(m);
       const e = toHHMM(m + segStep);
       const taken = bookedSlots.filter((b) => overlaps(s, e, b.start_time, b.end_time)).length;
-      segments.push({ start: s, end: e, taken, remaining: Math.max(0, capacity - taken), isBusy: taken >= capacity });
+      const past = isPastSlot(selectedDate, s);
+      segments.push({ start: s, end: e, taken, past });
     }
     return segments;
-  }, [place, bookedSlots, capacity]);
+    // nowTick нужен для пересчёта прошедших интервалов
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place, bookedSlots, selectedDate, nowTick]);
 
   const isRangeValidAndFree = useMemo(() => {
     if (!startTime || !endTime) return false;
     if (toMin(startTime) >= toMin(endTime)) return false;
-    const overlappingCount = bookedSlots.filter((b) =>
-      overlaps(startTime, endTime, b.start_time, b.end_time)
-    ).length;
-    return overlappingCount < capacity;
-  }, [startTime, endTime, bookedSlots, capacity]);
+    return !isPastSlot(selectedDate, startTime);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startTime, endTime, selectedDate, nowTick]);
 
   // Афиша кино: один фильм в день, сеансы, озвучка и субтитры
   const isCinema = place?.template === 'cinema';
@@ -147,12 +158,16 @@ export default function PublicPlacePage({ user }) {
     setSelectedTime('');
   }, [selectedDate]);
 
-  // На сеанс ограничений по количеству мест нет
-  const isCinemaValid = Boolean(selectedTime);
+  // На сеанс ограничений по количеству мест нет, но прошедшее время недоступно
+  const isCinemaValid = useMemo(
+    () => Boolean(selectedTime) && !isPastSlot(selectedDate, selectedTime),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedTime, selectedDate, nowTick]
+  );
 
   // Клик по свободному интервалу выбирает его как бронь (один интервал)
   function handleSegmentClick(seg) {
-    if (seg.isBusy) return;
+    if (seg.past) return;
     setStartTime(seg.start);
     setEndTime(seg.end);
     setError('');
@@ -163,12 +178,17 @@ export default function PublicPlacePage({ user }) {
     setError('');
     setSuccessBooking(null);
 
+    if (isPastSlot(selectedDate, isCinema ? selectedTime : startTime)) {
+      setError('Нельзя забронировать прошедшее время — выберите более поздний интервал.');
+      return;
+    }
+
     const valid = isCinema ? isCinemaValid : isRangeValidAndFree;
     if (!valid) {
       setError(
         isCinema
           ? 'Выберите сеанс из афиши.'
-          : 'Выбранный интервал некорректен или уже занят.'
+          : 'Выберите корректный интервал времени.'
       );
       return;
     }
@@ -334,11 +354,9 @@ export default function PublicPlacePage({ user }) {
                 ? 'Посмотрите афишу, выберите дату и сеанс и отметьте, что придёте.'
                 : 'Выберите дату и свободный интервал — подтверждение мгновенное.'}
             </p>
-            {place.allow_multiple_bookings && capacity > 1 && (
-              <span className="chip-success mt-3">
-                На интервал можно забронировать до {capacity} человек
-              </span>
-            )}
+            <span className="chip-muted mt-3">
+              Можно иметь не более двух активных броней одновременно
+            </span>
 
             {!user ? (
               <div className="panel-soft mt-6 p-8 text-center">
@@ -432,23 +450,31 @@ export default function PublicPlacePage({ user }) {
                         </span>
                         <div className="flex flex-wrap gap-2">
                           {cinemaFilms.flatMap((film) =>
-                            (film.times || []).map((t) => (
-                              <button
-                                key={`${film.title}-${t}`}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedTime(t);
-                                  setError('');
-                                }}
-                                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold tabular-nums transition ${
-                                  selectedTime === t
-                                    ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
-                                    : 'border-line/15 bg-card/[0.05] text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:text-[#f6dcc4]'
-                                }`}
-                              >
-                                {t}
-                              </button>
-                            ))
+                            (film.times || []).map((t) => {
+                              const past = isPastSlot(selectedDate, t);
+                              return (
+                                <button
+                                  key={`${film.title}-${t}`}
+                                  type="button"
+                                  disabled={past}
+                                  title={past ? 'Сеанс уже прошёл' : undefined}
+                                  onClick={() => {
+                                    if (past) return;
+                                    setSelectedTime(t);
+                                    setError('');
+                                  }}
+                                  className={`rounded-xl border px-4 py-2.5 text-sm font-semibold tabular-nums transition ${
+                                    past
+                                      ? 'cursor-not-allowed border-line/10 bg-card/[0.03] text-faint/30 line-through'
+                                      : selectedTime === t
+                                        ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
+                                        : 'border-line/15 bg-card/[0.05] text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:text-[#f6dcc4]'
+                                  }`}
+                                >
+                                  {t}
+                                </button>
+                              );
+                            })
                           )}
                         </div>
                         {cinemaFilms.every((f) => !Array.isArray(f.times) || f.times.length === 0) && (
@@ -481,14 +507,18 @@ export default function PublicPlacePage({ user }) {
                       <span className="text-sm font-semibold text-ink/80">
                         Свободное время на {selectedDate}
                       </span>
-                      <div className="flex items-center gap-3 text-xs font-medium text-faint/50">
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-faint/50">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400/25 ring-1 ring-emerald-300/70" />
                           Свободно
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-rose-400/25 ring-1 ring-rose-300/70" />
-                          Занято
+                          <span className="h-2.5 w-2.5 rounded-sm bg-amber-400/25 ring-1 ring-amber-300/70" />
+                          Есть брони
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-rose-400/20 ring-1 ring-rose-300/60" />
+                          Прошло
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <span className="bronze h-2.5 w-2.5 rounded-sm" />
@@ -507,25 +537,34 @@ export default function PublicPlacePage({ user }) {
                             <button
                               key={seg.start}
                               type="button"
-                              disabled={seg.isBusy}
+                              disabled={seg.past}
+                              title={seg.past ? 'Это время уже прошло' : undefined}
                               onClick={() => handleSegmentClick(seg)}
                               className={`rounded-xl border px-2 py-2.5 text-center text-xs font-semibold tabular-nums transition ${
-                                seg.isBusy
-                                  ? 'cursor-not-allowed border-rose-400/15 bg-rose-500/10 text-rose-300/50 line-through'
+                                seg.past
+                                  ? 'cursor-not-allowed border-rose-400/15 bg-rose-500/[0.06] text-rose-300/40 line-through'
                                   : selected
                                     ? 'bronze border-transparent text-[#24130a] shadow-[0_14px_28px_-14px_rgba(217,163,122,0.75)]'
-                                    : 'border-emerald-400/25 bg-emerald-400/10 text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
+                                    : seg.taken > 0
+                                      ? 'border-amber-400/30 bg-amber-400/10 text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
+                                      : 'border-emerald-400/25 bg-emerald-400/10 text-faint hover:-translate-y-0.5 hover:border-[#d9a37a]/60 hover:bg-[#d9a37a]/15 hover:text-[#f6dcc4]'
                               }`}
                             >
                               <span>{seg.start}–{seg.end}</span>
-                              {capacity > 1 && !seg.isBusy && (
-                                <span
-                                  className={`mt-0.5 block text-[10px] font-semibold ${
-                                    selected ? 'text-[#24130a]/70' : 'text-faint/60'
-                                  }`}
-                                >
-                                  свободно: {seg.remaining}
+                              {seg.past ? (
+                                <span className="mt-0.5 block text-[10px] font-semibold opacity-70">
+                                  прошло
                                 </span>
+                              ) : (
+                                seg.taken > 0 && (
+                                  <span
+                                    className={`mt-0.5 block text-[10px] font-semibold ${
+                                      selected ? 'text-[#24130a]/70' : 'text-faint/60'
+                                    }`}
+                                  >
+                                    брони: {seg.taken}
+                                  </span>
+                                )
                               )}
                             </button>
                           );

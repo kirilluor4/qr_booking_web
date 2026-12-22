@@ -176,8 +176,16 @@ router.post(
       meta,
     } = req.body;
 
-    if (!title || !String(title).trim()) {
+    const cleanTitle = String(title || '').trim();
+    const cleanDescription = String(description || '').trim();
+    if (!cleanTitle) {
       return res.status(400).json({ error: 'Название места обязательно' });
+    }
+    if (cleanTitle.length > 160) {
+      return res.status(400).json({ error: 'Название места не должно превышать 160 символов' });
+    }
+    if (cleanDescription.length > 5000) {
+      return res.status(400).json({ error: 'Описание не должно превышать 5000 символов' });
     }
     if (!isValidTimeFormat(open_time) || !isValidTimeFormat(close_time)) {
       return res.status(400).json({ error: 'Некорректный формат времени (ожидается ЧЧ:ММ)' });
@@ -211,8 +219,8 @@ router.post(
                  template, meta, created_at`,
       [
         req.user.id,
-        String(title).trim(),
-        String(description).trim(),
+        cleanTitle,
+        cleanDescription,
         imageUrl,
         open_time,
         close_time,

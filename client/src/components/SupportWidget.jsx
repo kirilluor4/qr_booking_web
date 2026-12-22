@@ -102,7 +102,7 @@ export default function SupportWidget({ user }) {
           </button>
 
           <p className="text-xs text-faint/40">
-            QR-Space — бронирование мест по QR-коду
+            Локация — бронирование мест и афиша мероприятий
           </p>
         </div>
       </div>

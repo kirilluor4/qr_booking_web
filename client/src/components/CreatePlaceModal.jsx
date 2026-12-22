@@ -7,7 +7,6 @@ import {
   Upload,
   Clock,
   Loader2,
-  Users,
   ArrowLeft,
   MapPin,
   Clapperboard,
@@ -53,8 +52,6 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
   const [openTime, setOpenTime] = useState('09:00');
   const [closeTime, setCloseTime] = useState('22:00');
   const [slotDuration, setSlotDuration] = useState('30');
-  const [allowMultiple, setAllowMultiple] = useState(false);
-  const [maxBookings, setMaxBookings] = useState('2');
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
 
@@ -139,8 +136,6 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
       formData.append('open_time', openTime);
       formData.append('close_time', closeTime);
       formData.append('slot_duration_minutes', slotDuration);
-      formData.append('allow_multiple_bookings', String(allowMultiple));
-      formData.append('max_bookings_per_slot', String(allowMultiple ? maxBookings : 1));
       formData.append('template', template);
       formData.append('meta', JSON.stringify(buildMeta()));
       if (imageFile) {
@@ -441,55 +436,6 @@ export default function CreatePlaceModal({ onClose, onCreated }) {
                   <option value="60" className="bg-sunken">1 час (60 минут)</option>
                   <option value="0" className="bg-sunken">Свободный выбор интервала (шаг 15 мин)</option>
                 </select>
-              </div>
-
-              <div className="panel-soft p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
-                      <Users className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <div className="text-sm font-semibold text-ink">
-                        Разрешить несколько броней
-                      </div>
-                      <p className="mt-0.5 text-xs leading-relaxed text-faint/50">
-                        Несколько гостей смогут забронировать один интервал времени.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={allowMultiple}
-                    onClick={() => setAllowMultiple((v) => !v)}
-                    className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                      allowMultiple ? 'bronze' : 'bg-card/15'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                        allowMultiple ? 'left-6' : 'left-1'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {allowMultiple && (
-                  <div className="mt-3">
-                    <label className="label !text-xs">
-                      Количество разрешённых броней на интервал
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="100"
-                      value={maxBookings}
-                      onChange={(e) => setMaxBookings(e.target.value)}
-                      className="field !w-32 !py-2"
-                    />
-                  </div>
-                )}
               </div>
 
               <div className="divider flex items-center justify-between gap-3 pt-5">

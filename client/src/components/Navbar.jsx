@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  QrCode,
   LogOut,
   LayoutDashboard,
   ShieldAlert,
@@ -15,6 +14,7 @@ import {
   Sun,
   Moon,
   UserRound,
+  Ticket,
 } from 'lucide-react';
 import { apiRequest } from '../api';
 
@@ -108,10 +108,10 @@ export default function Navbar({ user, onLogout }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5 font-semibold text-ink">
           <span className="bronze flex h-9 w-9 items-center justify-center rounded-xl text-[#24130a] shadow-[0_10px_24px_-10px_rgba(217,163,122,0.7)]">
-            <QrCode className="h-5 w-5" />
+            <MapPin className="h-5 w-5" />
           </span>
           <span className="hidden font-display text-lg font-semibold tracking-tight sm:inline">
-            QR<span className="bronze-text">-Space</span>
+            Лока<span className="bronze-text">ция</span>
           </span>
         </Link>
 
@@ -119,6 +119,9 @@ export default function Navbar({ user, onLogout }) {
         <nav className="hidden items-center gap-1 md:flex">
           <NavLink to="/" end className={navLinkClass}>
             Главная
+          </NavLink>
+          <NavLink to="/afisha" className={navLinkClass}>
+            Афиша
           </NavLink>
           <NavLink to="/rules" className={navLinkClass}>
             Правила
@@ -180,7 +183,7 @@ export default function Navbar({ user, onLogout }) {
               {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
             <span className="hidden text-sm font-medium text-faint/50 md:block">
-              Бронирование по QR
+              Бронирование и афиша
             </span>
           </div>
         )}
@@ -214,6 +217,10 @@ export default function Navbar({ user, onLogout }) {
               <NavLink to="/" end className={mobileLinkClass}>
                 <Home className="h-4 w-4" />
                 <span>Главная</span>
+              </NavLink>
+              <NavLink to="/afisha" className={mobileLinkClass}>
+                <Ticket className="h-4 w-4" />
+                <span>Афиша</span>
               </NavLink>
               <NavLink to="/rules" className={mobileLinkClass}>
                 <Scale className="h-4 w-4" />
@@ -280,7 +287,7 @@ export default function Navbar({ user, onLogout }) {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="px-1 text-sm font-medium text-faint/50">Бронирование по QR</p>
+                  <p className="px-1 text-sm font-medium text-faint/50">Бронирование и афиша</p>
                   <button type="button" onClick={toggle} className="btn-outline w-full !py-3">
                     {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
                     <span>{light ? 'Тёмная тема' : 'Светлая тема'}</span>

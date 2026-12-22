@@ -82,10 +82,10 @@ export default function ResetPasswordPage() {
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Минимум 6 символов"
+                    placeholder="Минимум 8 символов"
                     className="field !pl-11"
                   />
                 </div>
@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
                   <input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
                     placeholder="Ещё раз"

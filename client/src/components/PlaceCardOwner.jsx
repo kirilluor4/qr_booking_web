@@ -1,5 +1,5 @@
 ﻿// Карточка места в кабинете владельца: инфо, список броней, QR-код и действия (удаление, отмена).
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import {
   Copy,
@@ -10,8 +10,6 @@ import {
   ExternalLink,
   Trash2,
   XCircle,
-  Users,
-  Loader2,
 } from 'lucide-react';
 import { PUBLIC_BASE_URL, resolveImageUrl } from '../api';
 
@@ -23,46 +21,13 @@ const TEMPLATE_LABELS = {
   aquapark: 'Аквапарк',
 };
 
-export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, onSaveSettings }) {
+export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking }) {
   const qrCanvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
-
-  const [allowMultiple, setAllowMultiple] = useState(Boolean(place.allow_multiple_bookings));
-  const [maxBookings, setMaxBookings] = useState(
-    String(place.max_bookings_per_slot ?? 1)
-  );
-  const [savingSettings, setSavingSettings] = useState(false);
-  const [settingsSaved, setSettingsSaved] = useState(false);
-  const [settingsError, setSettingsError] = useState('');
-
-  useEffect(() => {
-    setAllowMultiple(Boolean(place.allow_multiple_bookings));
-    setMaxBookings(String(place.max_bookings_per_slot ?? 1));
-  }, [place.allow_multiple_bookings, place.max_bookings_per_slot]);
 
   const publicUrl = `${PUBLIC_BASE_URL}/place/${place.id}`;
   const activeBookings = (place.bookings || []).filter((b) => b.status === 'confirmed');
   const allBookings = place.bookings || [];
-
-  async function handleSaveSettings() {
-    if (!onSaveSettings) return;
-    setSettingsError('');
-    setSettingsSaved(false);
-    setSavingSettings(true);
-    try {
-      const count = Math.min(100, Math.max(1, parseInt(maxBookings, 10) || 1));
-      await onSaveSettings(place.id, {
-        allow_multiple_bookings: allowMultiple,
-        max_bookings_per_slot: allowMultiple ? count : 1,
-      });
-      setSettingsSaved(true);
-      setTimeout(() => setSettingsSaved(false), 2000);
-    } catch (err) {
-      setSettingsError(err.message);
-    } finally {
-      setSavingSettings(false);
-    }
-  }
 
   async function handleCopyLink() {
     try {
@@ -115,11 +80,6 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                 <span className="chip-success">
                   Активных броней: {activeBookings.length}
                 </span>
-                {allowMultiple && (
-                  <span className="chip-bronze">
-                    До {Math.max(1, parseInt(maxBookings, 10) || 1)} на слот
-                  </span>
-                )}
               </div>
 
               {place.description && (
@@ -143,86 +103,6 @@ export default function PlaceCardOwner({ place, onDeletePlace, onCancelBooking, 
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
-            </div>
-          </div>
-
-          {/* Настройки бронирования */}
-          <div className="panel-soft p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#d9a37a]/15 text-[#e3b58e]">
-                  <Users className="h-4 w-4" />
-                </span>
-                <div>
-                  <div className="text-sm font-semibold text-ink">
-                    Разрешить несколько броней
-                  </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-faint/50">
-                    Если выключено — на один интервал времени может быть только одна бронь.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={allowMultiple}
-                onClick={() => {
-                  setAllowMultiple((v) => !v);
-                  setSettingsSaved(false);
-                  setSettingsError('');
-                }}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                  allowMultiple ? 'bronze' : 'bg-card/15'
-                }`}
-              >
-                <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                    allowMultiple ? 'left-6' : 'left-1'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {allowMultiple && (
-              <div className="mt-3">
-                <label className="label">
-                  Количество разрешённых броней на интервал
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={maxBookings}
-                  onChange={(e) => {
-                    setMaxBookings(e.target.value);
-                    setSettingsSaved(false);
-                    setSettingsError('');
-                  }}
-                  className="field !w-32 !py-2"
-                />
-              </div>
-            )}
-
-            <div className="mt-3 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleSaveSettings}
-                disabled={savingSettings || !onSaveSettings}
-                className="btn-bronze !px-4 !py-2 !text-xs"
-              >
-                {savingSettings ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Check className="h-3.5 w-3.5" />
-                )}
-                <span>Сохранить</span>
-              </button>
-              {settingsSaved && (
-                <span className="text-xs font-semibold text-emerald-300">Настройки сохранены</span>
-              )}
-              {settingsError && (
-                <span className="text-xs font-semibold text-rose-300">{settingsError}</span>
-              )}
             </div>
           </div>
 
